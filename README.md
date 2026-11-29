@@ -73,7 +73,9 @@ Projekt odpovídá doporučenému standardu pro automatizované testování v Py
 │   ├── security/                # Bezpečnost: RBAC a CSRF ochrana (US-19, US-20)
 │   └── navigation/              # Navigační prokliky
 ├── docs/                        # DOKUMENTACE A PŘEHLEDY POKRYTÍ (verzováno v Gitu)
-│   └── coverage_overview.html   # Přehled pokrytí User Stories a test casů
+│   ├── coverage_overview.html   # Přehled pokrytí User Stories a test casů
+│   ├── coverage_overview_after.html # Auditní přehled pokrytí kritérií po doplnění US-21 až US-24
+│   └── coverage_summary.md      # Závěrečné porovnání pokrytí před/po doplnění a rozpis nepokrytých kritérií
 └── reports/                     # VÝSTUPY TESTŮ (necommitují se s výjimkou stylů)
     ├── report.html              # HTML report z exekuce pytestu
     └── report_style.css         # Moderní design reportu
@@ -194,4 +196,5 @@ Všechny tyto případy jsou transparentně zdokumentovány, např.:
 Po spuštění testovací sady nebo generátorů jsou k dispozici:
 1. **`reports/report.html`**: Kompletní grafický HTML report s logem kroků a screenshoty.
 2. **`docs/coverage_overview.html`**: Traceability Matrix – čisté mapování automatizovaných testů přímo na schválené manuální test casy z `manual_tests/`.
-3. **`TEST_OVERVIEW.md`**: Detailní Markdown katalog všech 127 testů a 626 kontrol.
+3. **[`docs/coverage_summary.md`](docs/coverage_summary.md)**: Závěrečné porovnání pokrytí požadavků před a po doplnění testů (včetně vysvětlení, co zůstalo bez testu a proč) a navazující auditní přehled [`docs/coverage_overview_after.html`](docs/coverage_overview_after.html).
+4. **`TEST_OVERVIEW.md`**: Detailní Markdown katalog všech testů a kontrol.

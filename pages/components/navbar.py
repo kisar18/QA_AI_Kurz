@@ -10,6 +10,7 @@ class Navbar:
 
     def __init__(self, page: Page):
         self.page = page
+        self.kitner_link: Locator = page.get_by_test_id("navigation_home_link")
         self.login_link: Locator = page.get_by_test_id("login_link")
         self.logout_button: Locator = page.get_by_test_id("logout_button")
         self.courses_link: Locator = page.get_by_test_id("courses_link")

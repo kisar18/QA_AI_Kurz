@@ -1,23 +1,24 @@
 # Přehled automatizovaných testů (Test Catalog)
 
 > Automaticky vygenerovaný přehled všech testů, kroků a kontrol v projektu.
-> Datum vygenerování: **2026-11-29 15:32:28**
+> Datum vygenerování: **2026-11-29 17:27:38**
 
 ## Souhrnná statistika
 
 | Metrika | Hodnota |
 | :--- | :--- |
-| **Celkem testovacích souborů** | 20 |
-| **Celkem automatizovaných testů** | 110 |
-| **Celkem akčních kroků** | 565 |
-| **Celkem ověření a kontrol** | 561 |
-| **Oblasti / moduly** | 5 (`auth, courses, portal, profile, security`) |
+| **Celkem testovacích souborů** | 24 |
+| **Celkem automatizovaných testů** | 131 |
+| **Celkem akčních kroků** | 729 |
+| **Celkem ověření a kontrol** | 751 |
+| **Oblasti / moduly** | 6 (`auth, courses, navigation, portal, profile, security`) |
 
 ## Rychlá navigace podle oblastí
 
-- [Auth (40 testů)](#oblast-auth)
+- [Auth (49 testů)](#oblast-auth)
 - [Courses (42 testů)](#oblast-courses)
-- [Portal (10 testů)](#oblast-portal)
+- [Navigation (6 testů)](#oblast-navigation)
+- [Portal (16 testů)](#oblast-portal)
 - [Profile (6 testů)](#oblast-profile)
 - [Security (12 testů)](#oblast-security)
 
@@ -25,7 +26,130 @@
 
 <a id="oblast-auth"></a>
 ## Oblast: Auth
-*Počet testů v oblasti: **40***
+*Počet testů v oblasti: **49***
+
+### Soubor: `tests/auth/test_authenticated_auth_access.py`
+> *Automatizované testy pro US-23: Přístup na přihlášení a registraci při aktivním přihlášení.
+
+Pokrývá test casy:
+- [TC-US23-01] Přímý přístup přihlášeného zákazníka na stránku přihlášení (/login)
+- [TC-US23-02] Přímý přístup přihlášeného zákazníka na stránku registrace (/register) a obnovy hesla (/forgot-password)
+- [TC-US23-03] Odeslání formuláře přihlášení, registrace nebo obnovy hesla během aktivního přihlášení
+- [TC-US23-04] Přímý přístup lektora na stránky autentizace při aktivním přihlášení
+- [TC-US23-05] Návrat na přihlašovací stránku tlačítkem Zpět (Back) v prohlížeči po přihlášení*
+
+#### `TestAuthenticatedAuthAccess` -> `test_tc_us23_01_logged_in_customer_redirected_from_login` (řádek 36)
+
+**Popis:** [TC-US23-01] Přímý přístup přihlášeného zákazníka na stránku přihlášení (/login).
+
+**Souhrn:** `2` akcí, `5` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `login_user(page, registered_user['email'], registered_user['password'])`
+2. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+3. ⚙️ **Krok:** `self.login_page.navigate()`
+4. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+5. 🔍 **Kontrola:** `expect(self.login_page.login_button).not_to_be_visible()`
+6. 🔍 **Kontrola:** `expect(self.courses_page.navbar.logout_button).to_be_visible()`
+7. 🔍 **Kontrola:** Ověřeno přesměrování přihlášeného zákazníka z /login na /courses se zachováním relace
+   - Technicky: `expect(self.courses_page.navbar.my_courses_link).to_be_visible()`
+
+#### `TestAuthenticatedAuthAccess` -> `test_tc_us23_02_logged_in_customer_redirected_from_register_and_forgot_password` (řádek 50)
+
+**Popis:** [TC-US23-02] Přímý přístup přihlášeného zákazníka na stránku registrace (/register) a obnovy hesla (/forgot-password).
+
+**Souhrn:** `3` akcí, `7` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `login_user(page, registered_user['email'], registered_user['password'])`
+2. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+3. ⚙️ **Krok:** `self.register_page.navigate()`
+4. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+5. 🔍 **Kontrola:** `expect(self.register_page.register_button).not_to_be_visible()`
+6. 🔍 **Kontrola:** Ověřeno přesměrování přihlášeného zákazníka z /register na /courses
+   - Technicky: `expect(self.courses_page.navbar.logout_button).to_be_visible()`
+7. ⚙️ **Krok:** `self.forgot_password_page.navigate()`
+8. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+9. 🔍 **Kontrola:** `expect(self.forgot_password_page.submit_button).not_to_be_visible()`
+10. 🔍 **Kontrola:** Ověřeno přesměrování přihlášeného zákazníka z /forgot-password na /courses
+   - Technicky: `expect(self.courses_page.navbar.logout_button).to_be_visible()`
+
+#### `TestAuthenticatedAuthAccess` -> `test_tc_us23_03_submit_auth_forms_in_second_tab_while_logged_in` (řádek 71)
+
+**Popis:** [TC-US23-03] Odeslání formuláře přihlášení, registrace nebo obnovy hesla během aktivního přihlášení.
+
+**Souhrn:** `21` akcí, `10` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `tab_login = context.new_page()` – *Příprava testovacích dat*
+2. ⚙️ **Krok:** `tab_register = context.new_page()` – *Příprava testovacích dat*
+3. ⚙️ **Krok:** `tab_forgot = context.new_page()` – *Příprava testovacích dat*
+4. ⚙️ **Krok:** `tab_login_po = LoginPage(tab_login)` – *Příprava testovacích dat*
+5. ⚙️ **Krok:** `tab_register_po = RegisterPage(tab_register)` – *Příprava testovacích dat*
+6. ⚙️ **Krok:** `tab_forgot_po = ForgotPasswordPage(tab_forgot)` – *Příprava testovacích dat*
+7. ⚙️ **Krok:** `tab_login_po.navigate()`
+8. ⚙️ **Krok:** `tab_register_po.navigate()`
+9. ⚙️ **Krok:** `tab_forgot_po.navigate()`
+10. ⚙️ **Krok:** `login_user(page, registered_user['email'], registered_user['password'])`
+11. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+12. ⚙️ **Krok:** `tab_login_po.login(lector_user['email'], lector_user['password'])`
+13. 🔍 **Kontrola:** `expect(tab_login).to_have_url(self.courses_page.url, timeout=10000)`
+14. ⚙️ **Krok:** `self.profile_page.navigate()`
+15. 🔍 **Kontrola:** Ověřeno, že odeslání /login v druhé záložce nezměnilo identitu přihlášeného uživatele
+   - Technicky: `expect(self.profile_page.email_input).to_have_value(registered_user['email'])`
+16. ⚙️ **Krok:** `dup_email = f'duplicitni_{uuid.uuid4().hex[:8]}@example.com'` – *Příprava testovacích dat*
+17. ⚙️ **Krok:** `tab_register_po.register('Duplicitni Test', dup_email, 'Heslo123!', 'Heslo123!')`
+18. 🔍 **Kontrola:** `expect(tab_register).to_have_url(self.courses_page.url, timeout=10000)`
+19. ⚙️ **Krok:** `self.profile_page.navigate()`
+20. 🔍 **Kontrola:** `expect(self.profile_page.email_input).to_have_value(registered_user['email'])`
+21. ⚙️ **Krok:** `tab_forgot_po.request_password_reset(registered_user['email'])`
+22. 🔍 **Kontrola:** `expect(tab_forgot).to_have_url(self.courses_page.url, timeout=10000)`
+23. 🔍 **Kontrola:** `expect(tab_forgot_po.status_message).not_to_be_visible()`
+24. ⚙️ **Krok:** `self.profile_page.navigate()`
+25. 🔍 **Kontrola:** `expect(self.profile_page.email_input).to_have_value(registered_user['email'])`
+26. ⚙️ **Krok:** `self.courses_page.navigate()`
+27. ⚙️ **Krok:** `self.courses_page.navbar.logout()`
+28. ⚙️ **Krok:** `self.login_page.navigate()`
+29. ⚙️ **Krok:** `self.login_page.login(dup_email, 'Heslo123!')`
+30. 🔍 **Kontrola:** `expect(page).to_have_url(self.login_page.url)`
+31. 🔍 **Kontrola:** Ověřeno, že registrace ani reset hesla během aktivní relace nebyly provedeny
+   - Technicky: `expect(self.login_page.error_message).to_be_visible()`
+
+#### `TestAuthenticatedAuthAccess` -> `test_tc_us23_04_logged_in_lector_redirected_from_auth_pages` (řádek 122)
+
+**Popis:** [TC-US23-04] Přímý přístup lektora na stránky autentizace při aktivním přihlášení.
+
+**Souhrn:** `3` akcí, `4` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `login_user(page, lector_user['email'], lector_user['password'])`
+2. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+3. ⚙️ **Krok:** `for:` – *Řídicí blok (for)*
+4. ⚙️ **Krok:** `auth_page.navigate()`
+5. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+6. 🔍 **Kontrola:** `expect(self.courses_page.add_course_button).to_be_visible()`
+7. 🔍 **Kontrola:** Ověřeno přesměrování lektora z /login, /register a /forgot-password na /courses se zachováním oprávnění
+   - Technicky: `expect(self.courses_page.navbar.logout_button).to_be_visible()`
+
+#### `TestAuthenticatedAuthAccess` -> `test_tc_us23_05_browser_back_to_login_after_successful_login` (řádek 136)
+
+**Popis:** [TC-US23-05] Návrat na přihlašovací stránku tlačítkem Zpět (Back) v prohlížeči po přihlášení.
+
+**Souhrn:** `3` akcí, `3` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `login_user(page, registered_user['email'], registered_user['password'])`
+2. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+3. ⚙️ **Krok:** `page.go_back()`
+4. ⚙️ **Krok:** `page.wait_for_load_state('networkidle')`
+5. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+6. 🔍 **Kontrola:** Ověřeno přesměrování zpět do aplikace po stisku tlačítka Zpět po přihlášení
+   - Technicky: `expect(self.courses_page.navbar.logout_button).to_be_visible()`
 
 ### Soubor: `tests/auth/test_email_verification.py`
 #### `TestDemoEmailVerification` -> `test_tc_us07_01_successful_email_verification_with_valid_link` (řádek 23)
@@ -947,6 +1071,133 @@
 5. 🔍 **Kontrola:** `expect(self.reset_page.password_error).to_be_visible()`
 6. 🔍 **Kontrola:** Ověřeno odmítnutí slabého hesla a zobrazení požadavku na minimálně 8 znaků
    - Technicky: `expect(self.reset_page.password_error).to_contain_text('The password field must be at least 8 characters.')`
+
+### Soubor: `tests/auth/test_session_lifetime.py`
+> *Automatizované testy pro US-24: Doba platnosti přihlášení.
+
+Pokrývá test casy:
+- [TC-US24-01] Zachování aktivního přihlášení po výchozí dobu platnosti 120 minut
+- [TC-US24-02] Automatické odhlášení po vypršení platnosti přihlášení a úspěšné opětovné přihlášení (BLOKOVÁNO – vyžaduje serverovou TTL < 120 min)
+- [TC-US24-03] Odeslání formuláře a lektorská akce v privátní sekci po vypršení platnosti přihlášení (BLOKOVÁNO – vyžaduje serverovou TTL < 120 min)
+- [TC-US24-04] Prodloužení platnosti přihlášení při běžné aktivitě uživatele před vypršením limitu*
+
+#### `TestSessionLifetime` -> `test_tc_us24_01_session_cookie_default_lifetime_120_minutes` (řádek 64)
+
+**Popis:** [TC-US24-01] Zachování aktivního přihlášení po výchozí dobu platnosti 120 minut.
+
+**Souhrn:** `8` akcí, `12` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `self._register_and_login_fresh_user(page)`
+2. ⚙️ **Krok:** `now_ts = time.time()` – *Příprava testovacích dat*
+3. ⚙️ **Krok:** `cookies = self._get_cookie_map(context)` – *Příprava testovacích dat*
+4. 🔍 **Kontrola:** Chybí session cookie 'laravel_session': {list(cookies.keys())}
+   - Technicky: `assert 'laravel_session' in cookies`
+5. 🔍 **Kontrola:** Chybí cookie 'XSRF-TOKEN': {list(cookies.keys())}
+   - Technicky: `assert 'XSRF-TOKEN' in cookies`
+6. ⚙️ **Krok:** `session_ttl_min = (cookies['laravel_session']['expires'] - now_ts) / 60.0` – *Příprava testovacích dat*
+7. ⚙️ **Krok:** `xsrf_ttl_min = (cookies['XSRF-TOKEN']['expires'] - now_ts) / 60.0` – *Příprava testovacích dat*
+8. 🔍 **Kontrola:** Očekávaná platnost laravel_session je {self.EXPECTED_TTL_MINUTES} min (±{self.TTL_TOLERANCE_MINUTES} min), ale zjištěno: {session_ttl_min} min
+   - Technicky: `assert abs(session_ttl_min - self.EXPECTED_TTL_MINUTES) <= self.TTL_TOLERANCE_MINUTES`
+9. 🔍 **Kontrola:** Očekávaná platnost XSRF-TOKEN je {self.EXPECTED_TTL_MINUTES} min (±{self.TTL_TOLERANCE_MINUTES} min), ale zjištěno: {xsrf_ttl_min} min
+   - Technicky: `assert abs(xsrf_ttl_min - self.EXPECTED_TTL_MINUTES) <= self.TTL_TOLERANCE_MINUTES`
+10. 🔍 **Kontrola:** Session cookie musí mít příznak HttpOnly
+   - Technicky: `assert cookies['laravel_session']['httpOnly'] is True`
+11. 🔍 **Kontrola:** Ověřena výchozí platnost session cookie: {session_ttl_min} minut (HttpOnly=True)
+   - Technicky: `step(f'Ověřena výchozí platnost session cookie: {session_ttl_min:.2f} minut (HttpOnly=True)')`
+12. ⚙️ **Krok:** `self.profile_page.navigate()`
+13. 🔍 **Kontrola:** `expect(page).to_have_url(self.profile_page.url)`
+14. 🔍 **Kontrola:** `expect(self.profile_page.heading).to_be_visible()`
+15. ⚙️ **Krok:** `self.my_courses_page.navigate()`
+16. 🔍 **Kontrola:** `expect(page).to_have_url(self.my_courses_page.url)`
+17. 🔍 **Kontrola:** `expect(self.my_courses_page.courses_section).to_be_visible()`
+18. ⚙️ **Krok:** `self.home_page.navigate()`
+19. 🔍 **Kontrola:** `expect(page).to_have_url(self.home_page.url)`
+20. 🔍 **Kontrola:** Ověřen plný přístup do privátních sekcí /profile, /my-courses a /home v rámci aktivní relace
+   - Technicky: `expect(self.home_page.welcome_section).to_be_visible()`
+
+#### `TestSessionLifetime` -> `test_tc_us24_02_auto_logout_after_session_expiration_and_relogin` (řádek 109) `[skip(reason='BLOKOVÁNO: Vyžaduje testovací prostředí se zkrácenou serverovou TTL relace (produkční/testovací server má napevno SESSION_LIFETIME=120 minut a TC zakazuje mazání cookie).')]`
+
+**Popis:** [TC-US24-02] Automatické odhlášení po vypršení platnosti přihlášení a úspěšné opětovné přihlášení.
+
+**Souhrn:** `7` akcí, `8` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `login_user(page, registered_user['email'], registered_user['password'])`
+2. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+3. ⚙️ **Krok:** `self.profile_page.navigate()`
+4. 🔍 **Kontrola:** `expect(self.profile_page.heading).to_be_visible()`
+5. ⚙️ **Krok:** `self.profile_page.reload_and_wait()`
+6. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url)`
+7. 🔍 **Kontrola:** `expect(self.courses_page.navbar.login_link).to_be_visible()`
+8. ⚙️ **Krok:** `self.my_courses_page.navigate()`
+9. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url)`
+10. 🔍 **Kontrola:** `expect(self.courses_page.navbar.login_link).to_be_visible()`
+11. ⚙️ **Krok:** `login_user(page, registered_user['email'], registered_user['password'])`
+12. ⚙️ **Krok:** `self.profile_page.navigate()`
+13. 🔍 **Kontrola:** `expect(self.profile_page.heading).to_be_visible()`
+14. ⚙️ **Krok:** `self.my_courses_page.navigate()`
+15. 🔍 **Kontrola:** Ověřeno odhlášení po expiraci relace a čisté opětovné přihlášení
+   - Technicky: `expect(self.my_courses_page.courses_section).to_be_visible()`
+
+#### `TestSessionLifetime` -> `test_tc_us24_03_private_form_submission_rejected_after_session_expiration` (řádek 141) `[skip(reason='BLOKOVÁNO: Vyžaduje testovací prostředí se zkrácenou serverovou TTL relace (server má napevno SESSION_LIFETIME=120 minut bez možnosti přirozené expirace v E2E běhu).')]`
+
+**Popis:** [TC-US24-03] Odeslání formuláře a lektorská akce v privátní sekci po vypršení platnosti přihlášení.
+
+**Souhrn:** `11` akcí, `6` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `login_user(page, registered_user['email'], registered_user['password'])`
+2. ⚙️ **Krok:** `self.profile_page.navigate()`
+3. 🔍 **Kontrola:** `expect(self.profile_page.heading).to_be_visible()`
+4. ⚙️ **Krok:** `original_phone = self.profile_page.phone_input.input_value()` – *Příprava testovacích dat*
+5. ⚙️ **Krok:** `self.profile_page.update_profile(phone='+420777123456')`
+6. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url)`
+7. 🔍 **Kontrola:** `expect(self.courses_page.navbar.login_link).to_be_visible()`
+8. ⚙️ **Krok:** `login_user(page, registered_user['email'], registered_user['password'])`
+9. ⚙️ **Krok:** `self.profile_page.navigate()`
+10. 🔍 **Kontrola:** `expect(self.profile_page.phone_input).to_have_value(original_phone)`
+11. ⚙️ **Krok:** `self.profile_page.navbar.logout()`
+12. ⚙️ **Krok:** `login_user(page, lector_user['email'], lector_user['password'])`
+13. ⚙️ **Krok:** `self.course_create_page.navigate()`
+14. ⚙️ **Krok:** `self.course_create_page.create_course(name='Expirovaný kurz', description='Test', capacity=10, price=100)`
+15. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url)`
+16. ⚙️ **Krok:** `self.students_page.open_for_iteration(1)`
+17. 🔍 **Kontrola:** Ověřeno odmítnutí uložení profilu i lektorských akcí po vypršení platnosti přihlášení
+   - Technicky: `expect(self.students_page.participants_table).not_to_be_visible()`
+
+#### `TestSessionLifetime` -> `test_tc_us24_04_session_lifetime_extended_by_user_activity` (řádek 169)
+
+**Popis:** [TC-US24-04] Prodloužení platnosti přihlášení při běžné aktivitě uživatele před vypršením limitu.
+
+**Souhrn:** `10` akcí, `8` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `self._register_and_login_fresh_user(page)`
+2. ⚙️ **Krok:** `initial_cookies = self._get_cookie_map(context)` – *Příprava testovacích dat*
+3. ⚙️ **Krok:** `initial_expires = initial_cookies['laravel_session']['expires']` – *Příprava testovacích dat*
+4. 🔍 **Kontrola:** Zaznamenán počáteční čas expirace laravel_session: {initial_expires}
+   - Technicky: `step(f'Zaznamenán počáteční čas expirace laravel_session: {initial_expires:.2f}')`
+5. ⚙️ **Krok:** `self.home_page.navigate()`
+6. 🔍 **Kontrola:** `expect(self.home_page.welcome_section).to_be_visible()`
+7. ⚙️ **Krok:** `self.my_courses_page.navigate()`
+8. 🔍 **Kontrola:** `expect(self.my_courses_page.courses_section).to_be_visible()`
+9. ⚙️ **Krok:** `self.courses_page.navigate()`
+10. 🔍 **Kontrola:** `expect(self.courses_page.courses_section).to_be_visible()`
+11. ⚙️ **Krok:** `self.profile_page.navigate()`
+12. 🔍 **Kontrola:** `expect(self.profile_page.heading).to_be_visible()`
+13. ⚙️ **Krok:** `self.profile_page.reload_and_wait()`
+14. 🔍 **Kontrola:** `expect(self.profile_page.heading).to_be_visible()`
+15. ⚙️ **Krok:** `updated_cookies = self._get_cookie_map(context)` – *Příprava testovacích dat*
+16. ⚙️ **Krok:** `updated_expires = updated_cookies['laravel_session']['expires']` – *Příprava testovacích dat*
+17. 🔍 **Kontrola:** Aktivita uživatele neprodloužila platnost session cookie: původní={initial_expires}, po aktivitě={updated_expires}
+   - Technicky: `assert updated_expires > initial_expires`
+18. 🔍 **Kontrola:** Ověřeno prodloužení expirace session cookie aktivitou uživatele (+{updated_expires - initial_expires} s) a zachování přístupu na /profile
+   - Technicky: `expect(self.profile_page.navbar.logout_button).to_be_visible()`
 
 ---
 
@@ -1985,9 +2236,408 @@ Pokrývá test casy:
 
 ---
 
+<a id="oblast-navigation"></a>
+## Oblast: Navigation
+*Počet testů v oblasti: **6***
+
+### Soubor: `tests/navigation/test_ui_navigation.py`
+> *Automatizované testy pro US-21: Doplňkové navigační a UI prvky aplikace.
+
+Pokrývá test casy:
+- [TC-US21-01] Přítomnost a funkčnost externího odkazu „Kitner“ v horní navigaci pro všechny stavy uživatele
+- [TC-US21-02] Křížové odkazy na přihlašovací stránce (registrace a obnova hesla)
+- [TC-US21-03] Zobrazení náhledového a výchozího zástupného obrázku u kurzů v přehledu „Moje kurzy“
+- [TC-US21-04] Výběr dne v týdnu a zadávání data a času při vypsání nového běhu kurzu
+- [TC-US21-05] Jednotný titulek stránky „Testování“ a responzivní přizpůsobení horní navigace
+- [TC-US21-06] Odmítnutí neplatného nebo nevybraného dne v týdnu při vypsání běhu kurzu*
+
+#### `TestUiNavigation` -> `test_tc_us21_01_external_kitner_link_in_navbar_for_all_roles` (řádek 55)
+
+**Popis:** [TC-US21-01] Přítomnost a funkčnost externího odkazu „Kitner“ v horní navigaci pro všechny stavy uživatele.
+
+**Souhrn:** `6` akcí, `12` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `self.courses_page.navigate()`
+2. 🔍 **Kontrola:** `expect(self.courses_page.navbar.kitner_link).to_be_visible()`
+3. 🔍 **Kontrola:** `expect(self.courses_page.navbar.kitner_link).to_have_text('Kitner')`
+4. 🔍 **Kontrola:** Ověřen odkaz 'Kitner' a atribut href pro nepřihlášeného návštěvníka
+   - Technicky: `expect(self.courses_page.navbar.kitner_link).to_have_attribute('href', self.KITNER_URL)`
+5. ⚙️ **Krok:** `login_user(page, registered_user['email'], registered_user['password'])`
+6. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+7. 🔍 **Kontrola:** `expect(self.courses_page.navbar.kitner_link).to_be_visible()`
+8. 🔍 **Kontrola:** `expect(self.courses_page.navbar.kitner_link).to_have_attribute('href', self.KITNER_URL)`
+9. ⚙️ **Krok:** `self.my_courses_page.navigate()`
+10. 🔍 **Kontrola:** `expect(self.my_courses_page.navbar.kitner_link).to_be_visible()`
+11. 🔍 **Kontrola:** Ověřen odkaz 'Kitner' na /courses i /my-courses pro přihlášeného zákazníka
+   - Technicky: `expect(self.my_courses_page.navbar.kitner_link).to_have_attribute('href', self.KITNER_URL)`
+12. ⚙️ **Krok:** `self.my_courses_page.navbar.logout()`
+13. ⚙️ **Krok:** `login_user(page, lector_user['email'], lector_user['password'])`
+14. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+15. 🔍 **Kontrola:** `expect(self.courses_page.navbar.kitner_link).to_be_visible()`
+16. 🔍 **Kontrola:** Ověřen odkaz 'Kitner' v horní navigaci pro lektora
+   - Technicky: `expect(self.courses_page.navbar.kitner_link).to_have_attribute('href', self.KITNER_URL)`
+17. ⚙️ **Krok:** `page.route('https://kitner.cz/**', _fulfill_external)`
+18. 🔍 **Kontrola:** Ověřeno přesměrování po kliknutí na odkaz 'Kitner' na https://kitner.cz/
+   - Technicky: `step("Ověřeno přesměrování po kliknutí na odkaz 'Kitner' na https://kitner.cz/")`
+
+#### `TestUiNavigation` -> `test_tc_us21_02_login_page_cross_links_register_and_forgot_password` (řádek 97)
+
+**Popis:** [TC-US21-02] Křížové odkazy na přihlašovací stránce (registrace a obnova hesla).
+
+**Souhrn:** `4` akcí, `10` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `self.login_page.navigate()`
+2. 🔍 **Kontrola:** `expect(self.login_page.login_title).to_be_visible()`
+3. 🔍 **Kontrola:** `expect(self.login_page.register_link).to_be_visible()`
+4. 🔍 **Kontrola:** `expect(self.login_page.register_link).to_contain_text('Zaregistrujte se zde')`
+5. ⚙️ **Krok:** `self.login_page.register_link.click()`
+6. 🔍 **Kontrola:** `expect(page).to_have_url(self.register_page.url, timeout=10000)`
+7. 🔍 **Kontrola:** Ověřen přechod z /login na /register přes odkaz 'Zaregistrujte se zde'
+   - Technicky: `expect(self.register_page.register_button).to_be_visible()`
+8. ⚙️ **Krok:** `self.login_page.navigate()`
+9. 🔍 **Kontrola:** `expect(self.login_page.forgot_password_link).to_be_visible()`
+10. 🔍 **Kontrola:** `expect(self.login_page.forgot_password_link).to_contain_text('Zapomněli jste heslo?')`
+11. ⚙️ **Krok:** `self.login_page.forgot_password_link.click()`
+12. 🔍 **Kontrola:** `expect(page).to_have_url(self.forgot_password_page.url, timeout=10000)`
+13. 🔍 **Kontrola:** `expect(self.forgot_password_page.email_input).to_be_visible()`
+14. 🔍 **Kontrola:** Ověřen přechod z /login na /forgot-password přes odkaz 'Zapomněli jste heslo?'
+   - Technicky: `expect(self.forgot_password_page.submit_button).to_be_visible()`
+
+#### `TestUiNavigation` -> `test_tc_us21_03_my_courses_custom_and_placeholder_images` (řádek 120)
+
+**Popis:** [TC-US21-03] Zobrazení náhledového a výchozího zástupného obrázku u kurzů v přehledu „Moje kurzy“.
+
+**Souhrn:** `6` akcí, `9` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `login_user(page, registered_user['email'], registered_user['password'])`
+2. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+3. ⚙️ **Krok:** `self.my_courses_page.navigate()`
+4. 🔍 **Kontrola:** `expect(page).to_have_url(self.my_courses_page.url)`
+5. 🔍 **Kontrola:** `expect(self.my_courses_page.courses_section).to_be_visible()`
+6. 🔍 **Kontrola:** `expect(self.my_courses_page.course_images.first).to_be_visible()`
+7. ⚙️ **Krok:** `images_info = self.my_courses_page.get_images_load_info()` – *Příprava testovacích dat*
+8. 🔍 **Kontrola:** V přehledu 'Moje kurzy' se očekávají alespoň 2 kurzy s obrázky, nalezeno: {len(images_info)}
+   - Technicky: `assert len(images_info) >= 2`
+9. ⚙️ **Krok:** `custom_images = [img for img in images_info if '/storage/' in img['src']]` – *Příprava testovacích dat*
+10. ⚙️ **Krok:** `placeholder_images = [img for img in images_info if 'placeholder' in img['src']]` – *Příprava testovacích dat*
+11. 🔍 **Kontrola:** Nebyl nalezen žádný kurz s vlastním nahraným obrázkem: {images_info}
+   - Technicky: `assert len(custom_images) >= 1`
+12. 🔍 **Kontrola:** Nebyl nalezen žádný kurz s výchozím zástupným obrázkem: {images_info}
+   - Technicky: `assert len(placeholder_images) >= 1`
+13. ⚙️ **Krok:** `for:` – *Řídicí blok (for)*
+14. 🔍 **Kontrola:** Obrázek se nenačetl korektně (complete={img['complete']}, naturalWidth={img['naturalWidth']}): {img['src']}
+   - Technicky: `assert img['src'] and img['complete'] is True and (img['naturalWidth'] > 0)`
+15. 🔍 **Kontrola:** Ověřeno korektní načtení vlastního náhledového i výchozího zástupného obrázku v 'Moje kurzy'
+   - Technicky: `step("Ověřeno korektní načtení vlastního náhledového i výchozího zástupného obrázku v 'Moje kurzy'")`
+
+#### `TestUiNavigation` -> `test_tc_us21_04_iteration_day_select_and_date_time_inputs` (řádek 149)
+
+**Popis:** [TC-US21-04] Výběr dne v týdnu a zadávání data a času při vypsání nového běhu kurzu.
+
+**Souhrn:** `6` akcí, `15` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `login_user(page, lector_user['email'], lector_user['password'])`
+2. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+3. ⚙️ **Krok:** `self.iteration_create_page.open_for_course(1)`
+4. 🔍 **Kontrola:** `expect(self.iteration_create_page.container).to_be_visible()`
+5. 🔍 **Kontrola:** Pole pro den konání musí být <select>
+   - Technicky: `assert self.iteration_create_page.get_day_select_tag() == 'select'`
+6. ⚙️ **Krok:** `options = self.iteration_create_page.get_day_options()` – *Příprava testovacích dat*
+7. ⚙️ **Krok:** `day_values = [opt['value'] for opt in options if opt['value']]` – *Příprava testovacích dat*
+8. 🔍 **Kontrola:** Očekáváno přesně 7 dnů v týdnu {self.EXPECTED_DAYS}, nalezeno: {day_values}
+   - Technicky: `assert day_values == self.EXPECTED_DAYS`
+9. 🔍 **Kontrola:** Ověřeno, že pole dne v týdnu obsahuje přesně 7 dnů (Pondělí až Neděle)
+   - Technicky: `step('Ověřeno, že pole dne v týdnu obsahuje přesně 7 dnů (Pondělí až Neděle)')`
+10. 🔍 **Kontrola:** `expect(self.iteration_create_page.start_input).to_have_attribute('type', 'date')`
+11. 🔍 **Kontrola:** `expect(self.iteration_create_page.end_input).to_have_attribute('type', 'date')`
+12. 🔍 **Kontrola:** Ověřeny typy polí pro datum zahájení (date), ukončení (date) a čas (time)
+   - Technicky: `expect(self.iteration_create_page.time_input).to_have_attribute('type', 'time')`
+13. ⚙️ **Krok:** `self.iteration_create_page.fill_and_submit(start_date='2027-03-03', end_date='2027-04-28', day_of_week='Středa', time_str='18:00', location='Online')`
+14. 🔍 **Kontrola:** `expect(page).to_have_url(re.compile('.*/courses/1$'), timeout=10000)`
+15. 🔍 **Kontrola:** `expect(self.courses_page.course_detail).to_be_visible()`
+16. ⚙️ **Krok:** `self.courses_page.reload_and_wait()`
+17. 🔍 **Kontrola:** `expect(self.courses_page.course_detail).to_contain_text('3. 3. 2027')`
+18. 🔍 **Kontrola:** `expect(self.courses_page.course_detail).to_contain_text('28. 4. 2027')`
+19. 🔍 **Kontrola:** `expect(self.courses_page.course_detail).to_contain_text('Středa')`
+20. 🔍 **Kontrola:** `expect(self.courses_page.course_detail).to_contain_text('18:00')`
+21. 🔍 **Kontrola:** Ověřeno uložení a perzistence nového běhu s daty, dnem Středa, časem 18:00 a místem Online
+   - Technicky: `expect(self.courses_page.course_detail).to_contain_text('Online')`
+
+#### `TestUiNavigation` -> `test_tc_us21_05_unified_page_title_and_responsive_navbar` (řádek 192)
+
+**Popis:** [TC-US21-05] Jednotný titulek stránky „Testování“ a responzivní přizpůsobení horní navigace.
+
+**Souhrn:** `20` akcí, `15` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `page.set_viewport_size({'width': 1440, 'height': 900})`
+2. ⚙️ **Krok:** `self.courses_page.navigate()`
+3. 🔍 **Kontrola:** `expect(page).to_have_title(re.compile('^Testování(\\s*-\\s*[^5].*)?$'))`
+4. ⚙️ **Krok:** `self.courses_page.navigate_to_detail(1)`
+5. 🔍 **Kontrola:** `expect(page).to_have_title(re.compile('^Testování(\\s*-\\s*[^5].*)?$'))`
+6. ⚙️ **Krok:** `self.login_page.navigate()`
+7. 🔍 **Kontrola:** `expect(page).to_have_title(re.compile('^Testování(\\s*-\\s*[^5].*)?$'))`
+8. ⚙️ **Krok:** `self.register_page.navigate()`
+9. 🔍 **Kontrola:** `expect(page).to_have_title(re.compile('^Testování(\\s*-\\s*[^5].*)?$'))`
+10. ⚙️ **Krok:** `self.forgot_password_page.navigate()`
+11. 🔍 **Kontrola:** Ověřen jednotný titulek 'Testování' na všech veřejných stránkách
+   - Technicky: `expect(page).to_have_title(re.compile('^Testování(\\s*-\\s*[^5].*)?$'))`
+12. ⚙️ **Krok:** `login_user(page, registered_user['email'], registered_user['password'])`
+13. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+14. ⚙️ **Krok:** `for:` – *Řídicí blok (for)*
+15. ⚙️ **Krok:** `customer_page.navigate()`
+16. 🔍 **Kontrola:** Ověřen jednotný titulek 'Testování' na privátních stránkách zákazníka
+   - Technicky: `expect(page).to_have_title(re.compile('^Testování(\\s*-\\s*[^5].*)?$'))`
+17. ⚙️ **Krok:** `self.profile_page.navbar.logout()`
+18. ⚙️ **Krok:** `login_user(page, lector_user['email'], lector_user['password'])`
+19. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+20. ⚙️ **Krok:** `self.course_create_page.navigate()`
+21. 🔍 **Kontrola:** `expect(page).to_have_title(re.compile('^Testování(\\s*-\\s*[^5].*)?$'))`
+22. ⚙️ **Krok:** `self.iteration_create_page.open_for_course(1)`
+23. 🔍 **Kontrola:** `expect(page).to_have_title(re.compile('^Testování(\\s*-\\s*[^5].*)?$'))`
+24. ⚙️ **Krok:** `self.iteration_create_page.navbar.logout()`
+25. 🔍 **Kontrola:** Ověřen jednotný titulek 'Testování' na lektorských stránkách
+   - Technicky: `step("Ověřen jednotný titulek 'Testování' na lektorských stránkách")`
+26. ⚙️ **Krok:** `for:` – *Řídicí blok (for)*
+27. ⚙️ **Krok:** `page.set_viewport_size({'width': width, 'height': height})`
+28. ⚙️ **Krok:** `self.courses_page.navigate()`
+29. ⚙️ **Krok:** `dims = self.courses_page.get_viewport_dimensions()` – *Příprava testovacích dat*
+30. 🔍 **Kontrola:** Horizontální přetečení na viewportu {width}x{height}: scrollWidth={dims['scrollWidth']} > clientWidth={dims['clientWidth']}
+   - Technicky: `assert dims['scrollWidth'] <= dims['clientWidth']`
+31. 🔍 **Kontrola:** `expect(self.courses_page.navbar.hamburger_menu).to_be_visible()`
+32. ⚙️ **Krok:** `self.courses_page.navbar.open_mobile_menu()`
+33. 🔍 **Kontrola:** `expect(self.courses_page.navbar.login_link).to_be_visible()`
+34. ⚙️ **Krok:** `self.courses_page.navbar.login_link.click()`
+35. 🔍 **Kontrola:** Ověřeno rozbalení mobilního menu a funkční proklik na /login
+   - Technicky: `expect(page).to_have_url(self.login_page.url, timeout=10000)`
+
+#### `TestUiNavigation` -> `test_tc_us21_06_reject_unselected_day_of_week_on_iteration_create` (řádek 247)
+
+**Popis:** [TC-US21-06] Odmítnutí neplatného nebo nevybraného dne v týdnu při vypsání běhu kurzu.
+
+**Souhrn:** `3` akcí, `6` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `login_user(page, lector_user['email'], lector_user['password'])`
+2. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+3. ⚙️ **Krok:** `self.iteration_create_page.open_for_course(1)`
+4. 🔍 **Kontrola:** `expect(self.iteration_create_page.container).to_be_visible()`
+5. ⚙️ **Krok:** `self.iteration_create_page.fill_and_submit(start_date='2027-05-01', end_date='2027-06-01', day_of_week='', time_str='17:00', location='Praha')`
+6. 🔍 **Kontrola:** `expect(page).to_have_url(re.compile('.*/courses/1/create-iteration$'))`
+7. 🔍 **Kontrola:** `expect(self.iteration_create_page.container).to_be_visible()`
+8. 🔍 **Kontrola:** Formulář nezobrazil validační chybu ani neaktivoval HTML5 validaci pro nevybraný den v týdnu
+   - Technicky: `assert not self.iteration_create_page.is_day_select_valid() or self.iteration_create_page.error_message.count() > 0`
+9. 🔍 **Kontrola:** Ověřeno, že formulář odmítne uložení běhu s nevybraným dnem v týdnu
+   - Technicky: `step('Ověřeno, že formulář odmítne uložení běhu s nevybraným dnem v týdnu')`
+
+---
+
 <a id="oblast-portal"></a>
 ## Oblast: Portal
-*Počet testů v oblasti: **10***
+*Počet testů v oblasti: **16***
+
+### Soubor: `tests/portal/test_direct_urls_loading_errors.py`
+> *Automatizované testy pro US-22: Přímé otevírání stránek, indikace načítání a chybové stavy.
+
+Pokrývá test casy:
+- [TC-US22-01] Přímé otevření URL a obnovení podstránek prohlížečem (F5) bez chyby
+- [TC-US22-02] Zobrazení indikátoru načítání „Loading...“ při pomalém načítání dat
+- [TC-US22-03] Chování aplikace při zadání neexistující URL adresy (návštěvník i přihlášený uživatel)
+- [TC-US22-04] Otevření detailu neexistujícího nebo neplatného ID kurzu
+- [TC-US22-05] Srozumitelná odezva aplikace při dočasném selhání načtení dat (výpadek API / HTTP 500)
+- [TC-US22-06] Přímé otevření privátní URL nepřihlášeným návštěvníkem bez chyby aplikace*
+
+#### `TestDirectUrlsLoadingErrors` -> `test_tc_us22_01_direct_url_open_and_reload_f5_without_error` (řádek 46)
+
+**Popis:** [TC-US22-01] Přímé otevření URL a obnovení podstránek prohlížečem (F5) bez chyby.
+
+**Souhrn:** `19` akcí, `25` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `page.on('pageerror', lambda err: page_errors.append(str(err)))`
+2. ⚙️ **Krok:** `public_checks = [(self.courses_page.navigate, self.courses_page.courses_section, '/courses'), (lambda: self.courses_page.navigate_to_detail(1), self.courses_page.course_detail, '/courses/1'), (self.login_page.navigate, self.login_page.login_button, '/login'), (self.register_page.navigate, self.register_page.register_button, '/register'), (self.forgot_password_page.navigate, self.forgot_password_page.submit_button, '/forgot-password')]` – *Příprava testovacích dat*
+3. ⚙️ **Krok:** `for:` – *Řídicí blok (for)*
+4. ⚙️ **Krok:** `resp = nav_fn()` – *Příprava testovacích dat*
+5. 🔍 **Kontrola:** Přímé otevření {label} vrátilo HTTP {resp.status if resp else None}
+   - Technicky: `assert resp is not None and resp.status == 200`
+6. 🔍 **Kontrola:** `expect(key_element).to_be_visible()`
+7. ⚙️ **Krok:** `reload_resp = self.courses_page.reload_and_wait()` – *Příprava testovacích dat*
+8. 🔍 **Kontrola:** Obnovení F5 na {label} vrátilo HTTP {reload_resp.status if reload_resp else None}
+   - Technicky: `assert reload_resp is not None and reload_resp.status == 200`
+9. 🔍 **Kontrola:** Ověřeno přímé otevření i F5 obnovení všech veřejných podstránek
+   - Technicky: `expect(key_element).to_be_visible()`
+10. ⚙️ **Krok:** `login_user(page, registered_user['email'], registered_user['password'])`
+11. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+12. ⚙️ **Krok:** `customer_checks = [(self.home_page, self.home_page.welcome_section), (self.my_courses_page, self.my_courses_page.courses_section), (self.profile_page, self.profile_page.heading)]` – *Příprava testovacích dat*
+13. ⚙️ **Krok:** `for:` – *Řídicí blok (for)*
+14. ⚙️ **Krok:** `resp = po.navigate()` – *Příprava testovacích dat*
+15. 🔍 **Kontrola:** `assert resp is not None and resp.status == 200`
+16. 🔍 **Kontrola:** `expect(key_element).to_be_visible()`
+17. ⚙️ **Krok:** `reload_resp = po.reload_and_wait()` – *Příprava testovacích dat*
+18. 🔍 **Kontrola:** `assert reload_resp is not None and reload_resp.status == 200`
+19. 🔍 **Kontrola:** `expect(key_element).to_be_visible()`
+20. 🔍 **Kontrola:** Ověřeno přímé otevření i F5 obnovení zákaznických podstránek se zachováním relace
+   - Technicky: `expect(po.navbar.logout_button).to_be_visible()`
+21. ⚙️ **Krok:** `self.profile_page.navbar.logout()`
+22. ⚙️ **Krok:** `login_user(page, lector_user['email'], lector_user['password'])`
+23. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+24. ⚙️ **Krok:** `resp = self.course_create_page.navigate()` – *Příprava testovacích dat*
+25. 🔍 **Kontrola:** `assert resp is not None and resp.status == 200`
+26. 🔍 **Kontrola:** `expect(self.course_create_page.heading).to_be_visible()`
+27. ⚙️ **Krok:** `reload_resp = self.course_create_page.reload_and_wait()` – *Příprava testovacích dat*
+28. 🔍 **Kontrola:** `assert reload_resp is not None and reload_resp.status == 200`
+29. 🔍 **Kontrola:** `expect(self.course_create_page.heading).to_be_visible()`
+30. ⚙️ **Krok:** `self.iteration_create_page.open_for_course(1)`
+31. 🔍 **Kontrola:** `expect(self.iteration_create_page.container).to_be_visible()`
+32. ⚙️ **Krok:** `reload_resp = self.iteration_create_page.reload_and_wait()` – *Příprava testovacích dat*
+33. 🔍 **Kontrola:** `assert reload_resp is not None and reload_resp.status == 200`
+34. 🔍 **Kontrola:** `expect(self.iteration_create_page.container).to_be_visible()`
+35. ⚙️ **Krok:** `self.courses_page.navigate_to_detail(1)`
+36. ⚙️ **Krok:** `self.courses_page.participants_buttons.first.click()`
+37. 🔍 **Kontrola:** `expect(page).to_have_url(re.compile('.*/courses/\\d+/participants$'), timeout=10000)`
+38. 🔍 **Kontrola:** `expect(self.students_page.heading).to_be_visible()`
+39. ⚙️ **Krok:** `reload_resp = self.students_page.reload_and_wait()` – *Příprava testovacích dat*
+40. 🔍 **Kontrola:** `assert reload_resp is not None and reload_resp.status == 200`
+41. 🔍 **Kontrola:** `expect(self.students_page.heading).to_be_visible()`
+42. 🔍 **Kontrola:** `expect(self.students_page.navbar.logout_button).to_be_visible()`
+43. 🔍 **Kontrola:** Nalezeny neošetřené chyby v konzoli prohlížeče: {page_errors}
+   - Technicky: `assert len(page_errors) == 0`
+44. 🔍 **Kontrola:** Ověřeno přímé otevření i F5 obnovení lektorských podstránek bez chyb v konzoli
+   - Technicky: `step('Ověřeno přímé otevření i F5 obnovení lektorských podstránek bez chyb v konzoli')`
+
+#### `TestDirectUrlsLoadingErrors` -> `test_tc_us22_02_loading_indicator_displayed_during_slow_api` (řádek 126)
+
+**Popis:** [TC-US22-02] Zobrazení indikátoru načítání „Loading...“ při pomalém načítání dat.
+
+**Souhrn:** `11` akcí, `6` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `_verify_loading_state('/courses', '**/api/courses', self.courses_page.courses_section)`
+2. ⚙️ **Krok:** `_verify_loading_state('/courses/1', '**/api/courses/1', self.courses_page.course_detail)`
+3. 🔍 **Kontrola:** Ověřen indikátor 'Loading...' na /courses a /courses/1
+   - Technicky: `step("Ověřen indikátor 'Loading...' na /courses a /courses/1")`
+4. ⚙️ **Krok:** `login_user(page, registered_user['email'], registered_user['password'])`
+5. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+6. ⚙️ **Krok:** `_verify_loading_state('/my-courses', '**/api/my-courses*', self.my_courses_page.courses_section)`
+7. ⚙️ **Krok:** `_verify_loading_state('/profile', '**/api/user*', self.profile_page.heading)`
+8. 🔍 **Kontrola:** Ověřen indikátor 'Loading...' na /my-courses a /profile
+   - Technicky: `step("Ověřen indikátor 'Loading...' na /my-courses a /profile")`
+9. ⚙️ **Krok:** `self.profile_page.navbar.logout()`
+10. ⚙️ **Krok:** `login_user(page, lector_user['email'], lector_user['password'])`
+11. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+12. ⚙️ **Krok:** `self.courses_page.navigate_to_detail(1)`
+13. ⚙️ **Krok:** `self.courses_page.participants_buttons.first.click()`
+14. 🔍 **Kontrola:** `expect(page).to_have_url(re.compile('.*/courses/\\d+/participants$'), timeout=10000)`
+15. ⚙️ **Krok:** `participants_path = page.url.replace(self.courses_page.base_url, '')` – *Příprava testovacích dat*
+16. ⚙️ **Krok:** `_verify_loading_state(participants_path, '**/api/courses/**', self.students_page.heading)`
+17. 🔍 **Kontrola:** Ověřen indikátor 'Loading...' na seznamu účastníků běhu kurzu
+   - Technicky: `step("Ověřen indikátor 'Loading...' na seznamu účastníků běhu kurzu")`
+
+#### `TestDirectUrlsLoadingErrors` -> `test_tc_us22_03_nonexistent_url_behavior_for_guest_and_logged_in` (řádek 171)
+
+**Popis:** [TC-US22-03] Chování aplikace při zadání neexistující URL adresy (návštěvník i přihlášený uživatel).
+
+**Souhrn:** `6` akcí, `11` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `page.on('pageerror', lambda err: page_errors.append(str(err)))`
+2. ⚙️ **Krok:** `self.courses_page.navigate('/neexistujici-stranka-xyz')`
+3. 🔍 **Kontrola:** `expect(self.courses_page.loading_indicator).not_to_be_visible()`
+4. 🔍 **Kontrola:** `expect(self.courses_page.navbar.courses_link).to_be_visible()`
+5. 🔍 **Kontrola:** `expect(self.courses_page.not_found_message).to_be_visible()`
+6. ⚙️ **Krok:** `body_text = self.courses_page.get_body_text()` – *Příprava testovacích dat*
+7. 🔍 **Kontrola:** `assert 'stack trace' not in body_text.lower() and 'exception' not in body_text.lower()`
+8. 🔍 **Kontrola:** Neošetřené JS chyby na neexistující URL: {page_errors}
+   - Technicky: `assert len(page_errors) == 0`
+9. 🔍 **Kontrola:** Ověřeno zobrazení srozumitelného stavu a navigace pro nepřihlášeného na neexistující URL
+   - Technicky: `step('Ověřeno zobrazení srozumitelného stavu a navigace pro nepřihlášeného na neexistující URL')`
+10. ⚙️ **Krok:** `login_user(page, registered_user['email'], registered_user['password'])`
+11. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+12. ⚙️ **Krok:** `self.courses_page.navigate('/courses/neplatna/cesta/999')`
+13. 🔍 **Kontrola:** `expect(self.courses_page.loading_indicator).not_to_be_visible()`
+14. 🔍 **Kontrola:** `expect(self.courses_page.navbar.logout_button).to_be_visible()`
+15. 🔍 **Kontrola:** `expect(self.courses_page.not_found_message).to_be_visible()`
+16. ⚙️ **Krok:** `body_text_auth = self.courses_page.get_body_text()` – *Příprava testovacích dat*
+17. 🔍 **Kontrola:** Ověřeno zachování relace a srozumitelný chybový stav pro přihlášeného na neexistující URL
+   - Technicky: `assert 'stack trace' not in body_text_auth.lower() and 'exception' not in body_text_auth.lower()`
+
+#### `TestDirectUrlsLoadingErrors` -> `test_tc_us22_04_invalid_or_nonexistent_course_id_detail` (řádek 199)
+
+**Popis:** [TC-US22-04] Otevření detailu neexistujícího nebo neplatného ID kurzu.
+
+**Souhrn:** `4` akcí, `4` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `invalid_ids = ['999999', '0', '-1', 'abc']` – *Příprava testovacích dat*
+2. ⚙️ **Krok:** `for:` – *Řídicí blok (for)*
+3. ⚙️ **Krok:** `self.courses_page.navigate_to_detail(course_id)`
+4. 🔍 **Kontrola:** `expect(self.courses_page.loading_indicator).not_to_be_visible()`
+5. 🔍 **Kontrola:** `expect(self.courses_page.navbar.courses_link).to_be_visible()`
+6. 🔍 **Kontrola:** `expect(self.courses_page.not_found_message).to_be_visible()`
+7. ⚙️ **Krok:** `body_text = self.courses_page.get_body_text()` – *Příprava testovacích dat*
+8. 🔍 **Kontrola:** Ověřeno korektní ošetření všech neexistujících a neplatných ID kurzů
+   - Technicky: `assert 'stack trace' not in body_text.lower() and 'exception' not in body_text.lower()`
+
+#### `TestDirectUrlsLoadingErrors` -> `test_tc_us22_05_clear_error_feedback_on_api_500_and_recovery` (řádek 211)
+
+**Popis:** [TC-US22-05] Srozumitelná odezva aplikace při dočasném selhání načtení dat (výpadek API / HTTP 500).
+
+**Souhrn:** `9` akcí, `10` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `page.route('**/api/courses', _return_500)`
+2. ⚙️ **Krok:** `self.courses_page.reload_and_wait()`
+3. 🔍 **Kontrola:** `expect(self.courses_page.error_feedback).not_to_be_visible()`
+4. 🔍 **Kontrola:** `expect(self.courses_page.courses_section).to_be_visible()`
+5. 🔍 **Kontrola:** Ověřena chybová odezva při HTTP 500 na /courses i zotavení po F5
+   - Technicky: `expect(self.courses_page.course_names.first).to_be_visible()`
+6. ⚙️ **Krok:** `page.route('**/api/courses/1', _return_500)`
+7. ⚙️ **Krok:** `self.courses_page.reload_and_wait()`
+8. 🔍 **Kontrola:** `expect(self.courses_page.error_feedback).not_to_be_visible()`
+9. 🔍 **Kontrola:** Ověřena chybová odezva při HTTP 500 na /courses/1 i zotavení po F5
+   - Technicky: `expect(self.courses_page.course_detail).to_be_visible()`
+10. ⚙️ **Krok:** `login_user(page, registered_user['email'], registered_user['password'])`
+11. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+12. ⚙️ **Krok:** `page.route('**/api/my-courses*', _return_500)`
+13. ⚙️ **Krok:** `self.my_courses_page.reload_and_wait()`
+14. 🔍 **Kontrola:** `expect(self.my_courses_page.error_feedback).not_to_be_visible()`
+15. 🔍 **Kontrola:** `expect(self.my_courses_page.courses_section).to_be_visible()`
+16. ⚙️ **Krok:** `page.route('**/api/user*', _return_500)`
+17. ⚙️ **Krok:** `self.profile_page.reload_and_wait()`
+18. 🔍 **Kontrola:** `expect(self.profile_page.error_feedback).not_to_be_visible()`
+19. 🔍 **Kontrola:** Ověřena chybová odezva při HTTP 500 na /my-courses a /profile i zotavení po F5
+   - Technicky: `expect(self.profile_page.email_input).to_have_value(registered_user['email'])`
+
+#### `TestDirectUrlsLoadingErrors` -> `test_tc_us22_06_direct_private_urls_redirect_guest_to_courses` (řádek 277)
+
+**Popis:** [TC-US22-06] Přímé otevření privátní URL nepřihlášeným návštěvníkem bez chyby aplikace.
+
+**Souhrn:** `2` akcí, `4` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `for:` – *Řídicí blok (for)*
+2. ⚙️ **Krok:** `private_page.navigate()`
+3. 🔍 **Kontrola:** `expect(private_page.loading_indicator).not_to_be_visible()`
+4. 🔍 **Kontrola:** `expect(page).to_have_url(self.courses_page.url, timeout=10000)`
+5. 🔍 **Kontrola:** `expect(self.courses_page.navbar.login_link).to_be_visible()`
+6. 🔍 **Kontrola:** Ověřeno čisté přesměrování nepřihlášeného návštěvníka z /home, /my-courses a /profile na /courses
+   - Technicky: `expect(self.courses_page.courses_section).to_be_visible()`
 
 ### Soubor: `tests/portal/test_home_dashboard.py`
 > *Automatizované testy pro US-17: Domovská uvítací nástěnka po přihlášení.

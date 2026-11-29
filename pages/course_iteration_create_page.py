@@ -21,6 +21,20 @@ class CourseIterationCreatePage(BasePage):
         """Otevře stránku pro vytvoření termínu pro daný kurz."""
         self.navigate(f"/courses/{course_id}/create-iteration")
 
+    def get_day_options(self) -> list[dict]:
+        """Vrátí seznam všech možností (value, text) v prvku pro výběr dne v týdnu."""
+        return self.day_select.evaluate(
+            "el => Array.from(el.options).map(o => ({value: o.value, text: (o.textContent || '').trim()}))"
+        )
+
+    def get_day_select_tag(self) -> str:
+        """Vrátí název HTML tagu pro prvek výběru dne v týdnu."""
+        return self.day_select.evaluate("el => el.tagName.toLowerCase()")
+
+    def is_day_select_valid(self) -> bool:
+        """Vrátí výsledek nativní HTML5 validace pole pro výběr dne v týdnu."""
+        return bool(self.day_select.evaluate("el => el.checkValidity()"))
+
     def fill_and_submit(
         self,
         start_date: str = "",
@@ -42,6 +56,8 @@ class CourseIterationCreatePage(BasePage):
 
         if day_of_week:
             self.day_select.select_option(label=day_of_week)
+        else:
+            self.day_select.select_option(value="")
 
         if time_str:
             self.time_input.fill(time_str)

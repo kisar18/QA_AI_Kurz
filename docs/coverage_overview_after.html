@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokrytí požadavků automatizovanými testy (After – po doplnění US-21 až US-24)</title>
+    <style>
+        :root {
+            --bg-page: #0b1120;
+            --bg-card: #151e32;
+            --bg-card-header: #1e293b;
+            --bg-table-head: #111827;
+            --bg-row-hover: #1e293b80;
+            --border-card: #334155;
+            --border-row: rgba(51, 65, 85, 0.45);
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --text-dim: #64748b;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.15);
+            --success: #22c55e;
+            --success-bg: rgba(34, 197, 94, 0.12);
+            --success-border: rgba(34, 197, 94, 0.35);
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.14);
+            --warning-border: rgba(245, 158, 11, 0.4);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.12);
+            --danger-border: rgba(239, 68, 68, 0.35);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            padding: 1.5rem 2rem 3rem;
+            line-height: 1.55;
+        }
+        .container {
+            max-width: 1580px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 1.75rem;
+            padding-bottom: 1.4rem;
+            border-bottom: 1px solid var(--border-card);
+        }
+        h1 {
+            font-size: 1.95rem;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            margin-bottom: 0.65rem;
+        }
+        h1 span.title-icon { color: var(--accent); }
+        .header-meta {
+            color: var(--text-sub);
+            font-size: 0.94rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.15rem;
+            margin-bottom: 1rem;
+        }
+        .header-meta strong { color: var(--text-main); }
+        .meta-tag-src {
+            background: var(--accent-glow);
+            color: var(--accent);
+            padding: 0.15rem 0.55rem;
+            border-radius: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.85rem;
+        }
+        .methodology-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-left: 4px solid var(--accent);
+            border-radius: 10px;
+            padding: 0.95rem 1.2rem;
+            color: var(--text-sub);
+            font-size: 0.92rem;
+        }
+        .methodology-box strong { color: var(--text-main); }
+        .methodology-box code {
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--accent);
+            padding: 0.1rem 0.38rem;
+            border-radius: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.84rem;
+        }
+
+        /* KPI Dashboard */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1.15rem;
+            margin-bottom: 1.75rem;
+        }
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 12px;
+            padding: 1.2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.22);
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+        .kpi-value {
+            font-size: 2.15rem;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 0.35rem;
+        }
+        .kpi-label {
+            color: var(--text-sub);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+        .text-accent { color: var(--accent); }
+        .text-success { color: #4ade80; }
+        .text-warning { color: #fbbf24; }
+        .text-danger { color: #f87171; }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 12px;
+            padding: 0.85rem 1.1rem;
+        }
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .filter-btn {
+            background: var(--bg-page);
+            border: 1px solid var(--border-card);
+            color: var(--text-main);
+            padding: 0.48rem 0.95rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.86rem;
+            font-weight: 600;
+            transition: all 0.18s ease;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--accent);
+            color: #0b1120;
+            border-color: var(--accent);
+        }
+        .toolbar-right {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+        }
+        .visible-counter {
+            color: var(--text-sub);
+            font-size: 0.86rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .visible-counter strong { color: var(--text-main); }
+        .search-box input {
+            background: var(--bg-page);
+            border: 1px solid var(--border-card);
+            color: var(--text-main);
+            padding: 0.5rem 0.95rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            width: 310px;
+            max-width: 100%;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        .search-box input::placeholder { color: var(--text-dim); }
+        .search-box input:focus { border-color: var(--accent); }
+
+        /* Main Table */
+        .table-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.25);
+            margin-bottom: 2.25rem;
+        }
+        .table-scroll {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        thead th {
+            background: var(--bg-table-head);
+            color: var(--text-sub);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+            padding: 0.95rem 1rem;
+            border-bottom: 1px solid var(--border-card);
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+        tbody tr {
+            border-bottom: 1px solid var(--border-row);
+            transition: background-color 0.12s ease;
+        }
+        tbody tr.us-group-start {
+            border-top: 2px solid var(--border-card);
+        }
+        tbody tr:hover {
+            background: var(--bg-row-hover);
+        }
+        tbody td {
+            padding: 0.85rem 1rem;
+            vertical-align: top;
+        }
+        .col-us {
+            width: 96px;
+            white-space: nowrap;
+        }
+        .col-ac {
+            width: 30%;
+            color: var(--text-main);
+        }
+        .col-test {
+            width: 44%;
+            color: var(--text-sub);
+            word-break: break-word;
+        }
+        .col-status {
+            width: 205px;
+        }
+        .us-pill {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.16);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 0.22rem 0.55rem;
+            border-radius: 6px;
+        }
+        td code {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(51, 65, 85, 0.65);
+            color: #bae6fd;
+            padding: 0.08rem 0.35rem;
+            border-radius: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.81rem;
+        }
+        td strong {
+            color: var(--text-main);
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 0.65rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+        .badge-covered {
+            background: var(--success-bg);
+            color: #4ade80;
+            border: 1px solid var(--success-border);
+        }
+        .badge-partial {
+            background: var(--warning-bg);
+            color: #fbbf24;
+            border: 1px solid var(--warning-border);
+        }
+        .badge-missing {
+            background: var(--danger-bg);
+            color: #f87171;
+            border: 1px solid var(--danger-border);
+        }
+        .empty-state {
+            display: none;
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-sub);
+            font-size: 0.95rem;
+        }
+
+        /* Out of scope section */
+        .oos-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 12px;
+            padding: 1.5rem 1.75rem;
+            box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.22);
+        }
+        .oos-section h2 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+        .oos-intro {
+            color: var(--text-sub);
+            font-size: 0.92rem;
+            margin-bottom: 1.25rem;
+        }
+        .oos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1rem;
+        }
+        .oos-card {
+            background: var(--bg-page);
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            padding: 1.05rem 1.15rem;
+        }
+        .oos-card h3 {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+        .oos-card ul {
+            padding-left: 1.15rem;
+            color: var(--text-sub);
+            font-size: 0.88rem;
+        }
+        .oos-card li {
+            margin-bottom: 0.45rem;
+        }
+        .oos-card li:last-child { margin-bottom: 0; }
+        .oos-card strong { color: var(--text-main); }
+        .oos-card code {
+            background: rgba(56, 189, 248, 0.1);
+            color: #bae6fd;
+            padding: 0.08rem 0.32rem;
+            border-radius: 4px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.8rem;
+        }
+
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.82rem;
+        }
+
+        @media (max-width: 900px) {
+            body { padding: 1rem; }
+            .search-box input { width: 100%; }
+            .col-ac, .col-test, .col-status { width: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><span class="title-icon">&#9672;</span> Pokrytí požadavků automatizovanými testy (After)</h1>
+            <div class="header-meta">
+                <div><strong>Zdroj požadavků:</strong> <span class="meta-tag-src">user stories/požadavky_ust_podle_src_kontrola.md</span></div>
+                <div><strong>Rozsah:</strong> US-01 až US-25</div>
+                <div><strong>Testovací sada:</strong> <span class="meta-tag-src">tests/</span> (Playwright + pytest)</div>
+            </div>
+            <div class="methodology-box">
+                <strong>Metodika hodnocení pokrytí:</strong> Za <strong>pokryto</strong> se považuje pouze požadavek, u kterého automatizovaný test daný uživatelský krok skutečně provede <em>a zároveň</em> jeho výsledek explicitně ověří pomocí aserce (<code>expect(...)</code> / <code>assert</code>). Test, který stránkou jen projde bez ověření výsledku, nebo ověří pouze část kritéria (případně se chování liší od specifikace), je označen jako <strong>částečně (krok se provede, výsledek se neověří)</strong>. Pokud pro požadavek neexistuje žádný odpovídající test, má stav <strong>chybí test</strong>.
+            </div>
+        </header>
+
+        <section class="kpi-grid" aria-label="Souhrnné metriky pokrytí">
+            <div class="kpi-card">
+                <div class="kpi-value text-accent">117</div>
+                <div class="kpi-label">Celkem kritérií</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value text-success">89</div>
+                <div class="kpi-label">Pokryto</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value text-warning">21</div>
+                <div class="kpi-label">Částečně (bez ověření výsledku)</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value text-danger">7</div>
+                <div class="kpi-label">Chybí test</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value text-accent">76.1 %</div>
+                <div class="kpi-label">% plného pokrytí</div>
+            </div>
+        </section>
+
+        <section class="toolbar" aria-label="Filtrování tabulky">
+            <div class="toolbar-left">
+                <button type="button" class="filter-btn active" data-filter="all">Vše (117)</button>
+                <button type="button" class="filter-btn" data-filter="covered">Pokryto (89)</button>
+                <button type="button" class="filter-btn" data-filter="partial">Částečně (21)</button>
+                <button type="button" class="filter-btn" data-filter="missing">Chybí test (7)</button>
+            </div>
+            <div class="toolbar-right">
+                <span class="visible-counter">Zobrazeno: <strong id="visibleCount">117</strong> / 117</span>
+                <div class="search-box">
+                    <input type="search" id="searchInput" placeholder="Hledat US, kritérium, soubor nebo test..." aria-label="Hledat v tabulce">
+                </div>
+            </div>
+        </section>
+
+        <section class="table-card" aria-label="Detailní matice pokrytí US-01 až US-25">
+            <div class="table-scroll">
+                <table id="coverageTable">
+                    <thead>
+                        <tr>
+                            <th>User story</th>
+                            <th>Krok uživatele nebo akceptační kritérium</th>
+                            <th>Test (soubor, název, řádek s ověřením)</th>
+                            <th>Stav</th>
+                        </tr>
+                    </thead>
+                    <tbody id="coverageBody">
+                    <tr class="" data-status="covered" data-us="US-01">
+                        <td class="col-us"><span class="us-pill">US-01</span></td>
+                        <td class="col-ac">Úvodní stránka přehledně zobrazuje seznam dostupných testovacích nástrojů a aplikací portálu</td>
+                        <td class="col-test"><code>tests/portal/test_linktree.py::test_tc_us01_01_linktree_elements_and_metadata_display</code> (ř. 23: <code>assert res.status == 200</code>, ř. 26: <code>expect(page).to_have_url(...)</code>, ř. 29: <code>to_have_title(...)</code>, ř. 32–33: <code>heading</code>, ř. 37–52: viditelnost všech odkazů)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-01">
+                        <td class="col-us"><span class="us-pill">US-01</span></td>
+                        <td class="col-ac">Seznam obsahuje funkční odkazy: Kalkulačka, Testovací login, NextDate, Registrace na kurz (včetně výpisu)</td>
+                        <td class="col-test"><code>tests/portal/test_linktree.py::test_tc_us01_01_linktree_elements_and_metadata_display</code> (ř. 37, 40, 43, 46, 49: <code>to_be_visible()</code>); <code>test_tc_us01_03_external_links_functionality_and_attributes</code> (ř. 84: <code>to_have_attribute(&quot;href&quot;, pattern)</code>, ř. 98: <code>assert res.status == 200</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-01">
+                        <td class="col-us"><span class="us-pill">US-01</span></td>
+                        <td class="col-ac">Výrazný odkaz „Demo-login“ nasměruje návštěvníka přímo do katalogu kurzů</td>
+                        <td class="col-test"><code>tests/portal/test_linktree.py::test_tc_us01_01_linktree_elements_and_metadata_display</code> (ř. 52: <code>demo_login_link</code>); <code>test_tc_us01_02_demo_login_navigation_to_courses</code> (ř. 63: <code>to_have_url(.../courses)</code>, ř. 66–67: <code>title</code>, <code>courses_section</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-02">
+                        <td class="col-us"><span class="us-pill">US-02</span></td>
+                        <td class="col-ac">Registrační formulář obsahuje pole pro jméno, e-mail, heslo a potvrzení hesla</td>
+                        <td class="col-test"><code>tests/auth/test_register.py::test_tc_us02_01_successful_registration</code> (ř. 22–26: <code>expect(...).to_be_visible()</code> pro <code>name_input</code>, <code>email_input</code>, <code>password_input</code>, <code>password_again_input</code>, <code>register_button</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-02">
+                        <td class="col-us"><span class="us-pill">US-02</span></td>
+                        <td class="col-ac">Všechna formulářová pole jsou povinná</td>
+                        <td class="col-test"><code>tests/auth/test_register.py::test_tc_us02_02_empty_form_validation</code> (ř. 54: <code>to_have_url(.../register)</code>, ř. 57–58: <code>name_error</code>, ř. 61–62: <code>email_error</code>, ř. 65–66: <code>password_error</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-02">
+                        <td class="col-us"><span class="us-pill">US-02</span></td>
+                        <td class="col-ac">E-mailová adresa musí být v systému unikátní (nelze registrovat již existující e-mail)</td>
+                        <td class="col-test"><code>tests/auth/test_register.py::test_tc_us02_03_registration_duplicate_email</code> (ř. 82: <code>to_have_url(.../register)</code>, ř. 85–86: <code>email_error</code> – <code>&quot;The email has already been taken.&quot;</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="missing" data-us="US-02">
+                        <td class="col-us"><span class="us-pill">US-02</span></td>
+                        <td class="col-ac">E-mailová adresa musí být v platném formátu (validace formátu při registraci)</td>
+                        <td class="col-test">— (v <code>tests/auth/test_register.py</code> neexistuje test pro neplatný formát e-mailu)</td>
+                        <td class="col-status"><span class="status-badge badge-missing">chybí test</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-02">
+                        <td class="col-us"><span class="us-pill">US-02</span></td>
+                        <td class="col-ac">Automatické odstranění mezer před/za e-mailem a case-insensitivity při ověření unikátnosti</td>
+                        <td class="col-test"><code>tests/auth/test_register.py::test_tc_us02_04_duplicate_email_case_insensitive_and_whitespace</code> (ř. 103: <code>to_have_url(.../register)</code>, ř. 106–107: <code>email_error</code> – <code>&quot;The email has already been taken.&quot;</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-02">
+                        <td class="col-us"><span class="us-pill">US-02</span></td>
+                        <td class="col-ac">Heslo se musí přesně shodovat s potvrzovacím polem</td>
+                        <td class="col-test"><code>tests/auth/test_register.py::test_tc_us02_05_password_mismatch</code> (ř. 123: <code>to_have_url(.../register)</code>, ř. 126–127: <code>password_error</code> – <code>&quot;The password field confirmation does not match.&quot;</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="missing" data-us="US-02">
+                        <td class="col-us"><span class="us-pill">US-02</span></td>
+                        <td class="col-ac">Heslo musí splňovat definovaná pravidla (min. délka / síla hesla při registraci)</td>
+                        <td class="col-test">— (v <code>tests/auth/test_register.py</code> chybí test pro slabé/krátké heslo)</td>
+                        <td class="col-status"><span class="status-badge badge-missing">chybí test</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-02">
+                        <td class="col-us"><span class="us-pill">US-02</span></td>
+                        <td class="col-ac">Při neplatných údajích zůstává uživatel na formuláři a pod příslušnými poli se zobrazí chybová hlášení</td>
+                        <td class="col-test"><code>tests/auth/test_register.py::test_tc_us02_02_empty_form_validation</code> (ř. 54, 57–66), <code>test_tc_us02_03_registration_duplicate_email</code> (ř. 82, 85–86), <code>test_tc_us02_05_password_mismatch</code> (ř. 123, 126–127)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-02">
+                        <td class="col-us"><span class="us-pill">US-02</span></td>
+                        <td class="col-ac">Po úspěšné registraci je uživatel rovnou přihlášen a přesměrován na domovskou stránku</td>
+                        <td class="col-test"><code>tests/auth/test_register.py::test_tc_us02_01_successful_registration</code> (ř. 37: <code>to_have_url(.../home)</code>, ř. 41: <code>welcome_section</code>, ř. 42–43: <code>logout_button</code>, <code>not login_link</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-02">
+                        <td class="col-us"><span class="us-pill">US-02</span></td>
+                        <td class="col-ac">Po úspěšné registraci je uživateli automaticky přiřazena role zákazníka</td>
+                        <td class="col-test"><code>tests/auth/test_register.py::test_tc_us02_01_successful_registration</code> (krok registrace ř. 34; test neověřuje zákaznická oprávnění / absenci lektorských akcí – to ověřuje až <code>tests/security/test_rbac.py::test_tc_us19_04_prevention_of_customer_access_to_lector_operations_ui</code> ř. 135–136 pro fixture účet)</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-02">
+                        <td class="col-us"><span class="us-pill">US-02</span></td>
+                        <td class="col-ac">Na stránce registrace je odkaz pro přihlášení a odkaz pro obnovu zapomenutého hesla</td>
+                        <td class="col-test"><code>tests/auth/test_register.py::test_tc_us02_06_navigation_links</code> (ř. 136–138: <code>login_link</code> -&gt; <code>/login</code>, ř. 143–145: <code>forgot_password_link</code> -&gt; <code>/forgot-password</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-03">
+                        <td class="col-us"><span class="us-pill">US-03</span></td>
+                        <td class="col-ac">Přihlašovací formulář obsahuje pole pro e-mail a heslo</td>
+                        <td class="col-test"><code>tests/auth/test_login.py::test_tc_us03_05_keyboard_accessibility_and_navigation</code> (ř. 118, 124: focus <code>email_input</code>, <code>password_input</code>); <code>test_tc_us03_06_password_masking_and_navigation_links</code> (ř. 139: <code>password_input</code> <code>type=&#x27;password&#x27;</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-03">
+                        <td class="col-us"><span class="us-pill">US-03</span></td>
+                        <td class="col-ac">Obě pole jsou povinná – při odeslání prázdného formuláře je uživatel upozorněn na chybějící údaje</td>
+                        <td class="col-test"><code>tests/auth/test_login.py::test_tc_us03_02_validation_mandatory_fields_and_invalid_email_format</code> (ř. 57–60: ověřuje pouze <code>self.login_page.error_message</code> – <code>&quot;The email field is required.&quot;</code>; neověřuje chybovou hlášku pro povinné pole hesla ani scénář vyplněný e-mail + prázdné heslo)</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-03">
+                        <td class="col-us"><span class="us-pill">US-03</span></td>
+                        <td class="col-ac">U e-mailu nezáleží na velikosti písmen a systém odstraní okrajové mezery</td>
+                        <td class="col-test"><code>tests/auth/test_login.py::test_tc_us03_03_case_insensitivity_and_whitespace_trimming</code> (ř. 78: <code>to_have_url(.../courses)</code>, ř. 79: <code>logout_button</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-03">
+                        <td class="col-us"><span class="us-pill">US-03</span></td>
+                        <td class="col-ac">Neexistující e-mail i chybné heslo odmítnuto s jednotnou chybovou zprávou</td>
+                        <td class="col-test"><code>tests/auth/test_login.py::test_tc_us03_04_unified_error_message_and_password_clearing</code> (ř. 92–94 a ř. 101–103: <code>to_have_url(.../login)</code> + <code>&quot;These credentials do not match our records.&quot;</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-03">
+                        <td class="col-us"><span class="us-pill">US-03</span></td>
+                        <td class="col-ac">Po úspěšném ověření údajů je uživatel přihlášen a přesměrován do systému</td>
+                        <td class="col-test"><code>tests/auth/test_login.py::test_tc_us03_01_successful_login_and_role_navigation_adaptation</code> (ř. 25, 28 pro zákazníka; ř. 42, 45 pro lektora – pozn.: aplikace i testy přesměrovávají na <code>/courses</code> místo <code>/home</code> dle specifikace)</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-03">
+                        <td class="col-us"><span class="us-pill">US-03</span></td>
+                        <td class="col-ac">Horní navigace se přizpůsobí přihlášenému stavu (skryje přihlášení; zpřístupní přehled kurzů, moje kurzy, domovská stránka, profil, odhlášení)</td>
+                        <td class="col-test"><code>tests/auth/test_login.py::test_tc_us03_01_successful_login_and_role_navigation_adaptation</code> (ř. 28–30 ověřuje jen <code>logout_button</code>, <code>profile_link</code>, <code>not nav_login_link</code>; neověřuje viditelnost odkazů <code>Kurzy</code>, <code>Moje kurzy</code> a <code>Domů</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-03">
+                        <td class="col-us"><span class="us-pill">US-03</span></td>
+                        <td class="col-ac">Ovládání z klávesnice: <code>Tab</code> (E-mail ➔ Heslo ➔ Přihlásit) a odeslání klávesou <code>Enter</code></td>
+                        <td class="col-test"><code>tests/auth/test_login.py::test_tc_us03_05_keyboard_accessibility_and_navigation</code> (ř. 118, 124: <code>Tab</code> z E-mail do Heslo; ř. 130–131: odeslání <code>Enter</code>; přechod <code>Tab</code> z Heslo na tlačítko <code>Přihlásit</code> se neprovádí ani neověřuje)</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-04">
+                        <td class="col-us"><span class="us-pill">US-04</span></td>
+                        <td class="col-ac">Tlačítko pro odhlášení je trvale viditelné v horní navigační liště</td>
+                        <td class="col-test"><code>tests/auth/test_logout.py::test_tc_us04_05_permanent_availability_of_logout_button</code> (ř. 134, 139, 144, 149, 157: <code>expect(self.navbar.logout_button).to_be_visible()</code> na <code>/courses</code>, detailu, <code>/profile</code>, <code>/my-courses</code> i mobilu)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-04">
+                        <td class="col-us"><span class="us-pill">US-04</span></td>
+                        <td class="col-ac">Kliknutím na odhlášení dojde k okamžitému ukončení přihlášení</td>
+                        <td class="col-test"><code>tests/auth/test_logout.py::test_tc_us04_01_successful_logout_via_navbar</code> (ř. 46–48); <code>test_tc_us04_02_session_invalidation_and_storage_cleanup</code> (ř. 67, 71, 81); <code>test_tc_us04_06_concurrent_tabs_logout_invalidation</code> (ř. 192, 200–201)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-04">
+                        <td class="col-us"><span class="us-pill">US-04</span></td>
+                        <td class="col-ac">Po odhlášení přesměrování na výchozí veřejnou stránku a zobrazení volby pro přihlášení</td>
+                        <td class="col-test"><code>tests/auth/test_logout.py::test_tc_us04_01_successful_logout_via_navbar</code> (ř. 45: <code>to_have_url(re.compile(r&quot;/(courses|login)?$&quot;))</code>, ř. 46: <code>expect(self.navbar.login_link).to_be_visible()</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-04">
+                        <td class="col-us"><span class="us-pill">US-04</span></td>
+                        <td class="col-ac">Po odhlášení nelze přistupovat k privátním funkcím ani k profilu</td>
+                        <td class="col-test"><code>tests/auth/test_logout.py::test_tc_us04_03_restricted_private_routes_access_after_logout</code> (ř. 94–96: <code>/profile</code>, ř. 101–102: <code>/my-courses</code>); <code>test_tc_us04_04_browser_back_button_security</code> (ř. 118, 123–125)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-05">
+                        <td class="col-us"><span class="us-pill">US-05</span></td>
+                        <td class="col-ac">Formulář obnovy hesla obsahuje pole pro e-mail a odesílací tlačítko</td>
+                        <td class="col-test"><code>tests/auth/test_forgot_password.py::test_tc_us05_01_successful_password_reset_request_for_registered_email</code> (ř. 21–22: <code>expect(email_input).to_be_visible()</code>, <code>expect(submit_button).to_be_visible()</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-05">
+                        <td class="col-us"><span class="us-pill">US-05</span></td>
+                        <td class="col-ac">Pole je povinné a ověřuje se platný formát e-mailové adresy</td>
+                        <td class="col-test"><code>tests/auth/test_forgot_password.py::test_tc_us05_02_validation_mandatory_email_field</code> (ř. 39–41); <code>test_tc_us05_03_validation_invalid_email_format</code> (ř. 50–51: <code>validity.valid == False</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-05">
+                        <td class="col-us"><span class="us-pill">US-05</span></td>
+                        <td class="col-ac">Při nezadaném nebo chybném e-mailu formulář zobrazí chybové hlášení</td>
+                        <td class="col-test"><code>tests/auth/test_forgot_password.py::test_tc_us05_02_validation_mandatory_email_field</code> (ř. 39–40: <code>email_error</code>); <code>test_tc_us05_03_validation_invalid_email_format</code> (ř. 50: HTML5 validace <code>validity.valid == False</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-05">
+                        <td class="col-us"><span class="us-pill">US-05</span></td>
+                        <td class="col-ac">Po platné žádosti vygenerování časově omezeného odkazu a zobrazení potvrzení v rozhraní</td>
+                        <td class="col-test"><code>tests/auth/test_forgot_password.py::test_tc_us05_01_successful_password_reset_request_for_registered_email</code> (ř. 28–29: ověřuje <code>status_message</code> v UI; samotné vygenerování/doručení odkazu v e-mailu se neověřuje – mimo rozsah bez mail serveru)</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-06">
+                        <td class="col-us"><span class="us-pill">US-06</span></td>
+                        <td class="col-ac">Stránka ověří platnost odkazu pro obnovu hesla</td>
+                        <td class="col-test"><code>tests/auth/test_reset_password.py::test_tc_us06_03_invalid_or_tampered_token_rejection</code> (ř. 60–64: HTTP 422 + invalid token v JSON, ř. 68: <code>status_div</code>) – ověřuje zamítnutí neplatného tokenu; platný token z e-mailu nelze bez mail serveru ověřit</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-06">
+                        <td class="col-us"><span class="us-pill">US-06</span></td>
+                        <td class="col-ac">Formulář vyžaduje zadání nového hesla a jeho kontrolní potvrzení</td>
+                        <td class="col-test"><code>tests/auth/test_reset_password.py::test_tc_us06_01_successful_password_reset_with_valid_token</code> (ř. 23–25 ověřuje jen viditelnost polí; povinnost polí při prázdném odeslání se netestuje)</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-06">
+                        <td class="col-us"><span class="us-pill">US-06</span></td>
+                        <td class="col-ac">Heslo splňuje bezpečnostní pravidla a obě pole se musí shodovat</td>
+                        <td class="col-test"><code>tests/auth/test_reset_password.py::test_tc_us06_05_security_rules_minimum_password_strength</code> (ř. 99–100: min. 8 znaků); <code>test_tc_us06_02_validation_password_mismatch</code> (ř. 43–44: neshoda hesel)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-06">
+                        <td class="col-us"><span class="us-pill">US-06</span></td>
+                        <td class="col-ac">Po úspěšném uložení nového hesla potvrzovací zpráva a odkaz pro přihlášení novými údaji</td>
+                        <td class="col-test"><code>tests/auth/test_reset_password.py::test_tc_us06_01_successful_password_reset_with_valid_token</code> (ř. 20, 28, 31–32: používá fiktivní token <code>&quot;platny-aktivni-token-2026&quot;</code>, takže reálné uložení hesla ani přihlášení novými údaji neproběhne – mimo rozsah bez mail serveru)</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-06">
+                        <td class="col-us"><span class="us-pill">US-06</span></td>
+                        <td class="col-ac">Při neplatném nebo vypršeném odkazu je uživatel informován o neplatnosti požadavku</td>
+                        <td class="col-test"><code>tests/auth/test_reset_password.py::test_tc_us06_03_invalid_or_tampered_token_rejection</code> (ř. 60–64, 68); <code>test_tc_us06_04_expired_or_already_used_token_rejection</code> (ř. 84, 88 – pozn.: simulováno fiktivním tokenem <code>&quot;expired-token-session-999&quot;</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="missing" data-us="US-07">
+                        <td class="col-us"><span class="us-pill">US-07</span></td>
+                        <td class="col-ac">Po registraci systém odešle na uživatelův e-mail časově omezený ověřovací odkaz</td>
+                        <td class="col-test">— (mimo rozsah E2E testů bez napojení na testovací mail server / SMTP)</td>
+                        <td class="col-status"><span class="status-badge badge-missing">chybí test</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-07">
+                        <td class="col-us"><span class="us-pill">US-07</span></td>
+                        <td class="col-ac">Otevření platného odkazu označí e-mail za ověřený a informuje uživatele</td>
+                        <td class="col-test"><code>tests/auth/test_email_verification.py::test_tc_us07_01_successful_email_verification_with_valid_link</code> (ř. 31–35, 38: používá fiktivní podpis <code>&quot;valid_signed_hmac&quot;</code>, reálné ověření e-mailu neproběhne – mimo rozsah bez mail serveru)</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-07">
+                        <td class="col-us"><span class="us-pill">US-07</span></td>
+                        <td class="col-ac">Pokus o ověření s pozměněným nebo vypršeným odkazem je zamítnut</td>
+                        <td class="col-test"><code>tests/auth/test_email_verification.py::test_tc_us07_02_tampered_or_expired_verification_link_rejected</code> (ř. 57: <code>assert response.status == 403</code>, ř. 60–61: <code>forbidden_heading</code>, <code>invalid_signature_text</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-07">
+                        <td class="col-us"><span class="us-pill">US-07</span></td>
+                        <td class="col-ac">Uživatel má možnost z aplikace požádat o opětovné zaslání ověřovacího odkazu</td>
+                        <td class="col-test"><code>tests/auth/test_email_verification.py::test_tc_us07_03_resend_verification_link_request</code> (ř. 71, 74: volá přímo POST <code>/email/verification-notification</code> přes <code>fetch()</code>, neověřuje UI tlačítko v aplikaci ani doručení e-mailu)</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-07">
+                        <td class="col-us"><span class="us-pill">US-07</span></td>
+                        <td class="col-ac">Opakované zasílání ověřovacího e-mailu je omezeno časovým intervalem (rate limiting)</td>
+                        <td class="col-test"><code>tests/auth/test_email_verification.py::test_tc_us07_04_rate_limiting_resend_verification</code> (ř. 94: 8 rychlých POST požadavků, ř. 97: <code>assert 429 in statuses</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-08">
+                        <td class="col-us"><span class="us-pill">US-08</span></td>
+                        <td class="col-ac">Systém sleduje počet po sobě jdoucích neúspěšných pokusů o přihlášení k danému účtu</td>
+                        <td class="col-test"><code>tests/auth/test_rate_limiting.py::test_tc_us08_01_attempts_1_to_5_allowed_without_blocking</code> (ř. 33–35), <code>test_tc_us08_05_rate_limit_isolation_per_account</code> (ř. 133, 138–139), <code>test_tc_us08_06_case_sensitivity_and_normalization_unification</code> (ř. 156, 161), <code>test_tc_us08_07_brute_force_protection_on_non_existent_accounts</code> (ř. 172, 177)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-08">
+                        <td class="col-us"><span class="us-pill">US-08</span></td>
+                        <td class="col-ac">Uživatel má povolen limit maximálně 5 neúspěšných pokusů</td>
+                        <td class="col-test"><code>tests/auth/test_rate_limiting.py::test_tc_us08_01_attempts_1_to_5_allowed_without_blocking</code> (ř. 33–35: pokusy 1–5 povoleny); <code>test_tc_us08_02_blocking_on_6th_attempt_and_countdown_display</code> (ř. 49–51: 6. pokus zablokován)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-08">
+                        <td class="col-us"><span class="us-pill">US-08</span></td>
+                        <td class="col-ac">Při překročení limitu dočasná blokace a oznámení, jak dlouho musí vyčkat</td>
+                        <td class="col-test"><code>tests/auth/test_rate_limiting.py::test_tc_us08_02_blocking_on_6th_attempt_and_countdown_display</code> (ř. 51–52: <code>&quot;Too many login attempts&quot;</code> + <code>try again in \d+ seconds</code>); <code>test_tc_us08_08_submission_during_active_block_and_countdown_check</code> (ř. 190–192, 208: snižující se odpočet); <code>test_tc_us08_04_restoration_of_login_after_throttle_expiration</code> (ř. 103, 116–117: obnova po vypršení)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-08">
+                        <td class="col-us"><span class="us-pill">US-08</span></td>
+                        <td class="col-ac">Po úspěšném přihlášení se počítadlo neúspěšných pokusů automaticky vynuluje</td>
+                        <td class="col-test"><code>tests/auth/test_rate_limiting.py::test_tc_us08_03_counter_reset_after_successful_login</code> (ř. 74: úspěšné přihlášení na 5. pokus; ř. 82–86: další neúspěšný pokus po odhlášení vrací standardní chybu, ne blokaci)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-09">
+                        <td class="col-us"><span class="us-pill">US-09</span></td>
+                        <td class="col-ac">Stránka katalogu přehledně zobrazuje seznam všech aktuálně nabízených kurzů</td>
+                        <td class="col-test"><code>tests/courses/test_courses_catalog.py::test_tc_us09_01_courses_catalog_display_and_card_elements</code> – ř. 32: <code>expect(page).to_have_url(...)</code>, ř. 35: <code>expect(title).to_be_visible()</code>, ř. 38: <code>expect(courses_section).to_be_visible()</code>, ř. 43: <code>assert course_count &gt; 0</code></td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-09">
+                        <td class="col-us"><span class="us-pill">US-09</span></td>
+                        <td class="col-ac">U každého kurzu je zobrazen název, stručný popis, maximální kapacita účastníků a cena zaokrouhlená na celé koruny</td>
+                        <td class="col-test"><code>tests/courses/test_courses_catalog.py::test_tc_us09_01_courses_catalog_display_and_card_elements</code> – ř. 49–51 (název), ř. 56–57 (popis), ř. 62–64 (<code>Kapacita:\s*\d+</code>), ř. 69–71 (<code>Cena:\s*\d+\s*Kč</code>) *(ověřeno na první kartě <code>.first</code>)*</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-09">
+                        <td class="col-us"><span class="us-pill">US-09</span></td>
+                        <td class="col-ac">Má-li kurz nahrán grafický náhled, zobrazí se u karty kurzu; v opačném případě se zobrazí výchozí zástupný obrázek</td>
+                        <td class="col-test"><code>tests/courses/test_courses_catalog.py::test_tc_us09_02_default_image_for_course_without_thumbnail</code> – ř. 88–95 (<code>expect(img).to_be_visible()</code>, neprázdné <code>src</code>, <code>complete &amp;&amp; naturalWidth &gt; 0</code>). Neověřuje rozdíl mezi kurzem s vlastním náhledem a kurzem bez náhledu ani zda je u kurzu bez náhledu skutečně zobrazen výchozí zástupný obrázek.</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-09">
+                        <td class="col-us"><span class="us-pill">US-09</span></td>
+                        <td class="col-ac">Z každé karty kurzu je možné přejít na podrobný detail vybraného kurzu</td>
+                        <td class="col-test"><code>tests/courses/test_courses_catalog.py::test_tc_us09_03_navigate_to_course_detail</code> – ř. 102 (<code>open_first_course_detail()</code>), ř. 104: <code>expect(page).to_have_url(.../courses/\d+$)</code>, ř. 107: <code>expect(course_detail).to_be_visible()</code></td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-09">
+                        <td class="col-us"><span class="us-pill">US-09</span></td>
+                        <td class="col-ac">Nepřihlášenému návštěvníkovi se pod nabídkou kurzů zobrazí výzva k registraci s přímým odkazem</td>
+                        <td class="col-test"><code>tests/courses/test_courses_catalog.py::test_tc_us09_04_anonymous_user_registration_prompt</code> – ř. 114–115 (<code>interest_title</code>), ř. 118 (<code>registration_link</code>), ř. 122 (<code>expect(page).to_have_url(.../register)</code>). Navíc <code>test_tc_us09_05</code>, ř. 134–135 ověřuje absenci výzvy pro přihlášeného.</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-10">
+                        <td class="col-us"><span class="us-pill">US-10</span></td>
+                        <td class="col-ac">Detail kurzu zobrazuje kompletní název kurzu, podrobný obsahový popis, náhledový obrázek a cenu kurzu</td>
+                        <td class="col-test"><code>tests/courses/test_course_detail.py::test_tc_us10_01_course_detail_content_and_iterations_list</code> – ř. 31 (<code>course_detail</code>), ř. 36–38 (název), ř. 43–44 (popis), ř. 49–51 (cena), ř. 56 (<code>expect(img).to_be_visible()</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-10">
+                        <td class="col-us"><span class="us-pill">US-10</span></td>
+                        <td class="col-ac">Stránka obsahuje sekci se seznamem všech vypsaných termínů (běhů) daného kurzu</td>
+                        <td class="col-test"><code>tests/courses/test_course_detail.py::test_tc_us10_01_course_detail_content_and_iterations_list</code> – ř. 60–61 (<code>expect(iterations_heading).to_be_visible()</code>, <code>to_contain_text(&quot;Vypsané běhy kurzu&quot;)</code>), ř. 66 (<code>expect(first_iteration).to_be_visible()</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-10">
+                        <td class="col-us"><span class="us-pill">US-10</span></td>
+                        <td class="col-ac">U každého termínu je zobrazeno datum zahájení, datum ukončení a aktuální poměr obsazenosti vůči celkové kapacitě (např. 3/12)</td>
+                        <td class="col-test"><code>tests/courses/test_course_detail.py::test_tc_us10_01_course_detail_content_and_iterations_list</code> – ř. 68–70 (<code>assert &quot;Zahájení:&quot;</code>, <code>&quot;Ukončení:&quot;</code>, <code>&quot;Kapacita:&quot;</code>); <code>test_tc_us10_02_iteration_capacity_ratio_format</code> – ř. 84–88 (<code>Kapacita:\s*(\d+)/(\d+)</code>, <code>enrolled &gt;= 0</code>, <code>total &gt; 0</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-10">
+                        <td class="col-us"><span class="us-pill">US-10</span></td>
+                        <td class="col-ac">Nepřihlášeným návštěvníkům se na konci stránky zobrazí výzva k vytvoření účtu</td>
+                        <td class="col-test"><code>tests/courses/test_course_detail.py::test_tc_us10_03_registration_prompt_for_anonymous_user_on_detail</code> – ř. 97 (<code>expect(registration_prompt).to_be_visible()</code>), ř. 100 (<code>registration_link</code>), ř. 104 (<code>expect(page).to_have_url(.../register)</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-11">
+                        <td class="col-us"><span class="us-pill">US-11</span></td>
+                        <td class="col-ac">Tlačítko pro nezávaznou registraci se přihlášenému zákazníkovi zobrazuje pouze u běhů s volnou kapacitou</td>
+                        <td class="col-test"><code>tests/courses/test_course_capacity.py::test_tc_us11_01_enroll_button_for_available_capacity</code> – ř. 53–65 (<code>enrolled &lt; total</code> → <code>expect(enroll_btn).to_be_visible()</code>); <code>test_tc_us11_02_fully_booked_iteration_indication</code> – ř. 93–102 (<code>enrolled &gt;= total</code> → <code>expect(enroll_btn).not_to_be_visible()</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-11">
+                        <td class="col-us"><span class="us-pill">US-11</span></td>
+                        <td class="col-ac">Kliknutí na registraci přesměruje zákazníka do přihlašovacího formuláře daného běhu</td>
+                        <td class="col-test"><code>tests/courses/test_course_capacity.py::test_tc_us11_01_enroll_button_for_available_capacity</code> – ř. 70 (<code>enroll_btn.click()</code>), ř. 72 (<code>expect(page).to_have_url(.../courses/\d+/register)</code>), ř. 73 (<code>expect(registration_section).to_be_visible()</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-11">
+                        <td class="col-us"><span class="us-pill">US-11</span></td>
+                        <td class="col-ac">Při naplněné kapacitě se možnost registrace nenabízí a termín je označen jako plně obsazený</td>
+                        <td class="col-test"><code>tests/courses/test_course_capacity.py::test_tc_us11_02_fully_booked_iteration_indication</code> – ř. 93–102 (ověří skrytí <code>enroll_btn</code>), <code>test_tc_us11_03_direct_url_access_to_fully_booked_iteration</code> – ř. 117 (<code>expect(capacity_error).to_be_visible()</code> při přímém zápisu). Neověřuje však žádnou vizuální indikaci/štítek na kartě běhu, že je termín označen jako „plně obsazený“.</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-12">
+                        <td class="col-us"><span class="us-pill">US-12</span></td>
+                        <td class="col-ac">Registrační formulář obsahuje pole pro IČO, telefonní číslo a potvrzovací tlačítko</td>
+                        <td class="col-test"><code>tests/courses/test_enrollment.py::test_tc_us12_01_successful_enrollment_with_ico_and_phone</code> – ř. 65–67 (<code>expect(registration_section/ico_input/phone_input).to_be_visible()</code>), ř. 72 (<code>fill_and_submit</code> kliká na <code>submit_button</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-12">
+                        <td class="col-us"><span class="us-pill">US-12</span></td>
+                        <td class="col-ac">Telefonní číslo je povinné a musí obsahovat alespoň 9 číslic</td>
+                        <td class="col-test"><code>tests/courses/test_enrollment.py::test_tc_us12_02_validation_of_required_phone_and_minimum_length</code> – ř. 89–90 (prázdný telefon → <code>expect(phone_error).to_be_visible()</code>), ř. 94–96 (<code>&quot;12345&quot;</code> → <code>expect(phone_error).to_contain_text(&quot;Telefonní číslo musí obsahovat alespoň 9 číslic&quot;)</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-12">
+                        <td class="col-us"><span class="us-pill">US-12</span></td>
+                        <td class="col-ac">Pokud uživatel zadá IČO, systém ověří jeho platnost (platné 8místné IČO)</td>
+                        <td class="col-test"><code>tests/courses/test_enrollment.py::test_tc_us12_03_validation_of_ico_checksum_modulo_11</code> – ř. 107–109 (<code>&quot;12345678&quot;</code> → <code>expect(ico_error).to_contain_text(&quot;Neplatné IČO&quot;)</code>); <code>test_tc_us12_01</code> ř. 71–72 (platné IČO <code>&quot;27082440&quot;</code>); <code>test_tc_us12_05</code> ř. 141–145 (prázdné IČO povoleno)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-12">
+                        <td class="col-us"><span class="us-pill">US-12</span></td>
+                        <td class="col-ac">Při neplatném telefonu nebo IČO se zobrazí chybová hláška u pole a formulář se neodešle</td>
+                        <td class="col-test"><code>tests/courses/test_enrollment.py::test_tc_us12_02</code> ř. 90, 95–96 (<code>phone_error</code>); <code>test_tc_us12_03</code> ř. 108–109 (<code>ico_error</code>) *(zobrazení chyby přímo u pole na formuláři; setrvání URL na <code>/register</code> není samostatně assertováno)*</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-12">
+                        <td class="col-us"><span class="us-pill">US-12</span></td>
+                        <td class="col-ac">Zápis na kurz je povolen výhradně uživatelům v roli zákazníka</td>
+                        <td class="col-test"><code>tests/courses/test_enrollment.py::test_tc_us12_04_prevention_of_enrollment_for_unauthorized_roles</code> – ř. 118 (host přesměrován z <code>/register</code> na <code>/courses</code>), ř. 129 (lektor nemá <code>enroll_buttons</code>); <code>tests/security/test_rbac.py::test_tc_us19_05_restriction_of_enrollment_for_lector_role</code> – ř. 165, 170 (lektor bez tlačítka i přímého přístupu)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-12">
+                        <td class="col-us"><span class="us-pill">US-12</span></td>
+                        <td class="col-ac">Zadané IČO a telefon se automaticky uloží do profilu uživatele a uživatel je přihlášen na vybraný běh kurzu</td>
+                        <td class="col-test"><code>tests/courses/test_enrollment.py::test_tc_us12_01_successful_enrollment_with_ico_and_phone</code> – ř. 71–72 (odeslání a HTTP 200 na <code>/api/courses/enroll</code>), ř. 75–77 (přesměrování na <code>/my-courses</code>). Neověřuje, že se zadané IČO a telefon uložily na <code>/profile</code>, ani že se konkrétní zapsaný běh objevil v <code>/my-courses</code>.</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-12">
+                        <td class="col-us"><span class="us-pill">US-12</span></td>
+                        <td class="col-ac">Po úspěšném zápisu obdrží zákazník potvrzení o registraci a je přesměrován do sekce svých zapsaných kurzů</td>
+                        <td class="col-test"><code>tests/courses/test_enrollment.py::test_tc_us12_01_successful_enrollment_with_ico_and_phone</code> – ř. 75–77 (<code>expect(page).to_have_url(.../my-courses)</code>, <code>title</code>, <code>courses_section</code>); <code>test_tc_us12_05</code> – ř. 145–146. Neověřuje žádnou potvrzovací zprávu/oznámení o registraci (jen přesměrování).</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-13">
+                        <td class="col-us"><span class="us-pill">US-13</span></td>
+                        <td class="col-ac">Sekce „Moje kurzy“ je přístupná z navigace pro přihlášeného zákazníka</td>
+                        <td class="col-test"><code>tests/courses/test_my_courses.py::test_tc_us13_02_navbar_link_availability_for_customer</code> – ř. 125 (<code>expect(navbar.my_courses_link).to_be_visible()</code>), ř. 129–132 (proklik a <code>expect(page).to_have_url(my_courses_page.url)</code>). Navíc <code>test_tc_us13_04</code> ř. 160, 165 (host) a <code>test_tc_us13_07</code> ř. 219, 224 (lektor).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-13">
+                        <td class="col-us"><span class="us-pill">US-13</span></td>
+                        <td class="col-ac">Přehled zobrazuje všechny kurzy, na které je uživatel zapsán</td>
+                        <td class="col-test"><code>tests/courses/test_my_courses.py::test_tc_us13_01</code> ř. 79, 84–86; <code>test_tc_us13_06_multiple_enrolled_courses_independent_data</code> – ř. 201 (<code>assert course_count &gt;= 2</code>), ř. 207, 211 (nezávislá data); <code>test_tc_us13_05</code> – ř. 192 (<code>assert course_count == 0</code> pro empty state)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-13">
+                        <td class="col-us"><span class="us-pill">US-13</span></td>
+                        <td class="col-ac">Organizační info: název, popis, náhledový obrázek a cena kurzu</td>
+                        <td class="col-test"><code>tests/courses/test_my_courses.py::test_tc_us13_01_enrolled_course_display_and_organizational_info</code> – ř. 84–86 (název), ř. 91–92 (popis), ř. 97–99 (cena v celých Kč); doplněno o <code>tests/navigation/test_ui_navigation.py::test_tc_us21_03_my_courses_custom_and_placeholder_images</code> – ř. 129, 132–144 (viditelnost a korektní načtení vlastního i zástupného obrázku přes <code>MyCoursesPage.course_images</code>).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-13">
+                        <td class="col-us"><span class="us-pill">US-13</span></td>
+                        <td class="col-ac">Organizační info: datum první a poslední lekce</td>
+                        <td class="col-test"><code>tests/courses/test_my_courses.py::test_tc_us13_01_enrolled_course_display_and_organizational_info</code> – ř. 104 (<code>expect(first_from).to_be_visible()</code>), ř. 108 (<code>expect(first_to).to_be_visible()</code>); <code>test_tc_us13_08</code> – ř. 238, 244 (formát data a chronologické řazení <code>date_time_from</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-13">
+                        <td class="col-us"><span class="us-pill">US-13</span></td>
+                        <td class="col-ac">Organizační info: den v týdnu a čas konání lekcí</td>
+                        <td class="col-test"><code>tests/courses/test_my_courses.py::test_tc_us13_01_enrolled_course_display_and_organizational_info</code> – ř. 113 (<code>expect(first_day).to_be_visible()</code> pro <code>day_information</code>) *(ověřena viditelnost prvku, nikoli konkrétní text dne/času)*</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-13">
+                        <td class="col-us"><span class="us-pill">US-13</span></td>
+                        <td class="col-ac">Organizační info: místo konání nebo forma výuky</td>
+                        <td class="col-test"><code>tests/courses/test_my_courses.py::test_tc_us13_01_enrolled_course_display_and_organizational_info</code> – ř. 117 (<code>expect(first_place).to_be_visible()</code> pro <code>place_information</code>) *(ověřena viditelnost prvku, nikoli konkrétní text)*</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-13">
+                        <td class="col-us"><span class="us-pill">US-13</span></td>
+                        <td class="col-ac">Z každého kurzu v přehledu je možné přejít na detail daného kurzu</td>
+                        <td class="col-test"><code>tests/courses/test_my_courses.py::test_tc_us13_03_navigate_to_course_detail_from_my_courses</code> – ř. 142 (<code>expect(first_detail_btn).to_be_visible()</code>), ř. 144 (klik), ř. 146 (<code>expect(page).to_have_url(.../courses/\d+)</code>), ř. 147 (<code>expect(course_detail).to_be_visible()</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-14">
+                        <td class="col-us"><span class="us-pill">US-14</span></td>
+                        <td class="col-ac">AC-1: Možnost vytvořit nový kurz je dostupná výhradně uživatelům s rolí lektora</td>
+                        <td class="col-test"><code>tests/courses/test_course_create.py::test_tc_us14_04_prevention_of_course_creation_for_customer_and_guest_rbac</code> (ř. 144, 149, 155: <code>not_to_be_visible()</code>); <code>tests/courses/test_course_create.py::test_tc_us14_01_create_course_success_with_16_9_image</code> (ř. 58–59: <code>expect(page).to_have_url(...)</code>, <code>heading.to_be_visible()</code>); <code>tests/security/test_rbac.py::test_tc_us19_03_lector_tools_accessibility_for_lector_role</code> (ř. 109, 114); <code>test_tc_us19_08</code> (ř. 237: API 401/403)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-14">
+                        <td class="col-us"><span class="us-pill">US-14</span></td>
+                        <td class="col-ac">AC-2: Formulář vyžaduje vyplnění názvu kurzu, popisu, celkové kapacity a ceny</td>
+                        <td class="col-test"><code>tests/courses/test_course_create.py::test_tc_us14_02_validation_of_required_fields_and_numeric_values</code> (ř. 88–91: prázdný formulář, <code>expect(page).to_have_url(self.course_create_page.url)</code>) — pozn.: testuje prázdný formulář hromadně, ne každé pole izolovaně</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-14">
+                        <td class="col-us"><span class="us-pill">US-14</span></td>
+                        <td class="col-ac">AC-3: Kapacita musí být kladné celé číslo a cena číselná hodnota</td>
+                        <td class="col-test"><code>tests/courses/test_course_create.py::test_tc_us14_02_validation_of_required_fields_and_numeric_values</code> (ř. 95–101: <code>capacity=-5</code>, <code>price=&quot;zdarma&quot;</code>, <code>expect(page).to_have_url(self.course_create_page.url)</code>) — pozn.: hraniční hodnoty <code>0</code> či desetinná kapacita nejsou testovány odděleně</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-14">
+                        <td class="col-us"><span class="us-pill">US-14</span></td>
+                        <td class="col-ac">AC-4: Formulář umožňuje nahrát grafický soubor náhledu</td>
+                        <td class="col-test"><code>tests/courses/test_course_create.py::test_tc_us14_01_create_course_success_with_16_9_image</code> (ř. 71, 74: <code>assert len(dialog_messages) == 0</code>, ř. 77: <code>expect(page).to_have_url(...)</code>); <code>test_tc_us14_05_acceptance_of_image_within_5_percent_aspect_ratio_tolerance</code> (ř. 176–180: <code>not_to_have_value(&quot;&quot;)</code>, <code>assert len(alert_messages) == 0</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-14">
+                        <td class="col-us"><span class="us-pill">US-14</span></td>
+                        <td class="col-ac">AC-5: Systém kontroluje širokoúhlý poměr stran obrázku (~16:9); nevyhovující obrázek je odmítnut s výzvou</td>
+                        <td class="col-test"><code>tests/courses/test_course_create.py::test_tc_us14_03_rejection_of_image_with_invalid_aspect_ratio</code> (ř. 130: <code>expect(image_input).to_have_value(&quot;&quot;)</code>, ř. 132: <code>assert any(&quot;správný poměr stran&quot; in msg ...)</code>); tolerance 5 % v <code>test_tc_us14_05</code> (ř. 178, 180)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-14">
+                        <td class="col-us"><span class="us-pill">US-14</span></td>
+                        <td class="col-ac">AC-6: Po úspěšném uložení je nový kurz zařazen do katalogu a lektor je přesměrován do přehledu kurzů</td>
+                        <td class="col-test"><code>tests/courses/test_course_create.py::test_tc_us14_01_create_course_success_with_16_9_image</code> (ř. 66–72 uložení, ř. 77 <code>expect(page).to_have_url(re.compile(r&quot;.*/courses/?$&quot;))</code>) — ověřuje jen přesměrování na <code>/courses</code>, <strong>neověřuje</strong>, že nový kurz (<code>course_name</code>) je v katalogu skutečně zobrazen</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="partial" data-us="US-15">
+                        <td class="col-us"><span class="us-pill">US-15</span></td>
+                        <td class="col-ac">AC-1: Volba pro vypsání nového termínu je dostupná pouze lektorům u jednotlivých karet kurzů</td>
+                        <td class="col-test"><code>tests/courses/test_course_iterations.py::test_tc_us15_03_prevention_of_iteration_creation_for_student_and_guest_rbac</code> (ř. 106, 112); <code>tests/security/test_rbac.py::test_tc_us19_04</code> (ř. 136: zákazník nevidí <code>add_iteration_buttons</code>); <code>test_tc_us15_01</code> (ř. 52–53: přímá URL) — lektor v <code>_login_as_lector</code> projde katalogem <code>/courses</code>, ale <strong>žádný test neověřuje</strong>, že lektor vidí volbu <code>add_iteration_buttons</code> u karet kurzů</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-15">
+                        <td class="col-us"><span class="us-pill">US-15</span></td>
+                        <td class="col-ac">AC-2: Formulář vyžaduje zadání data zahájení, ukončení, dne v týdnu, času lekce a místa/formy výuky</td>
+                        <td class="col-test"><code>tests/courses/test_course_iterations.py::test_tc_us15_01_create_new_iteration_success</code> (ř. 57–62: <code>expect(...).to_be_visible()</code> pro všech 5 polí a tlačítko, ř. 66–72 vyplnění); <code>test_tc_us15_05_create_iteration_online_format</code> (ř. 139–148)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-15">
+                        <td class="col-us"><span class="us-pill">US-15</span></td>
+                        <td class="col-ac">AC-3: Všechna pole termínu jsou povinná</td>
+                        <td class="col-test"><code>tests/courses/test_course_iterations.py::test_tc_us15_02_validation_of_required_fields_empty_form</code> (ř. 86–92 prázdný formulář, ř. 95–96: <code>expect(container).to_be_visible()</code>, <code>expect(page).to_have_url(re.compile(r&quot;.*/create-iteration$&quot;))</code>) — pozn.: hromadné odeslání prázdného formuláře</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-15">
+                        <td class="col-us"><span class="us-pill">US-15</span></td>
+                        <td class="col-ac">AC-4: Nový termín se automaticky přiřadí k danému kurzu a propojí se s lektorem, který jej vypsal</td>
+                        <td class="col-test"><code>tests/courses/test_course_iterations.py::test_tc_us15_01_create_new_iteration_success</code> (ř. 66–72 uložení termínu pro kurz 1) a <code>test_tc_us15_06</code> (ř. 159–165, ř. 173 <code>assert iteration_count &gt;= 2</code>) — <strong>neověřuje</strong> přítomnost konkrétního nově vytvořeného termínu u kurzu ani vazbu na lektora</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-15">
+                        <td class="col-us"><span class="us-pill">US-15</span></td>
+                        <td class="col-ac">AC-5: Po uložení je lektor přesměrován na detail kurzu, kde je nový termín ihned viditelný</td>
+                        <td class="col-test"><code>tests/courses/test_course_iterations.py::test_tc_us15_01_create_new_iteration_success</code> (ř. 75–77: <code>expect(page).to_have_url(re.compile(r&quot;.*/courses/1$&quot;))</code>, <code>course_detail</code>, <code>iterations_heading</code>) a <code>test_tc_us15_05</code> (ř. 147–148) — ověřuje přesměrování na detail kurzu, ale <strong>neověřuje</strong>, že konkrétní nově vytvořený termín (data/čas/místo) je v seznamu běhů ihned viditelný</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-16">
+                        <td class="col-us"><span class="us-pill">US-16</span></td>
+                        <td class="col-ac">AC-1: Možnost zobrazit účastníky běhu je dostupná pouze přihlášeným lektorům z detailu kurzu</td>
+                        <td class="col-test"><code>tests/courses/test_students_list.py::test_tc_us16_01_view_participants_table_and_complete_data</code> (ř. 55–60: tlačítko viditelné, proklik na <code>/courses/\d+/participants</code>, nadpis); <code>test_tc_us16_03</code> (ř. 106: zákazník nevidí tlačítko); <code>tests/security/test_rbac.py::test_tc_us19_01</code> (ř. 74: host nevidí tlačítko)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-16">
+                        <td class="col-us"><span class="us-pill">US-16</span></td>
+                        <td class="col-ac">AC-2: Seznam v tabulce zobrazuje jméno a příjmení, e-mail, telefon a IČO každého zapsaného studenta</td>
+                        <td class="col-test"><code>tests/courses/test_students_list.py::test_tc_us16_01_view_participants_table_and_complete_data</code> (ř. 64–68: viditelnost tabulky a hlaviček sloupců; ř. 72, 78–81: <code>assert</code> neprázdnosti jména, e-mailu s <code>@</code>, telefonu a IČO na 1. řádku)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-16">
+                        <td class="col-us"><span class="us-pill">US-16</span></td>
+                        <td class="col-ac">AC-3: Pokud student IČO nevyplnil, zobrazí se zástupná hodnota „Neuvedeno“</td>
+                        <td class="col-test"><code>tests/courses/test_students_list.py::test_tc_us16_02_placeholder_neuvedeno_for_empty_ico</code> (ř. 89–90: viditelnost tabulky a řádků; ř. 93: <code>assert any(ico.strip() == &quot;Neuvedeno&quot; for ico in icos)</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-16">
+                        <td class="col-us"><span class="us-pill">US-16</span></td>
+                        <td class="col-ac">AC-4: Běžní zákazníci ani nepřihlášení návštěvníci nemají k seznamu účastníků přístup</td>
+                        <td class="col-test"><code>tests/courses/test_students_list.py::test_tc_us16_03_prevention_of_participants_access_for_customer_and_guest_privacy</code> (ř. 106, 111–112: zákazník; ř. 118–119: host — <code>not_to_be_visible()</code>); <code>tests/security/test_rbac.py::test_tc_us19_04</code> (ř. 154)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="partial" data-us="US-17">
+                        <td class="col-us"><span class="us-pill">US-17</span></td>
+                        <td class="col-ac">Krok (Chci): Být po úspěšném přihlášení přesměrován na domovskou nástěnku (<code>/home</code>)</td>
+                        <td class="col-test"><code>tests/auth/test_login.py::test_tc_us03_01</code> (ř. 24–25, 41–42) a <code>tests/portal/test_home_dashboard.py::_login_user</code> (ř. 37–38) — po přihlášení testy ověřují přesměrování na <code>/courses</code>; <code>test_tc_us17_01</code> (ř. 49–59) provádí registraci (ne login), toleruje <code>/home|/courses</code> (ř. 56) a na <code>/home</code> jde ručně (<code>navigate()</code>, ř. 59)</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-17">
+                        <td class="col-us"><span class="us-pill">US-17</span></td>
+                        <td class="col-ac">AC-1: Po přihlášení se uživateli zobrazí uvítací zpráva obsahující jeho jméno</td>
+                        <td class="col-test"><code>tests/portal/test_home_dashboard.py::test_tc_us17_01_personalized_welcome_message_display</code> (ř. 64–67: <code>expect(welcome_section).to_be_visible()</code>, <code>to_contain_text(user_name)</code>, <code>assert user_name in welcome_text</code>); diakritika v <code>test_tc_us17_04</code> (ř. 128–132)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-17">
+                        <td class="col-us"><span class="us-pill">US-17</span></td>
+                        <td class="col-ac">AC-2: Domovská stránka je přihlášenému uživateli trvale dostupná z horní navigace pod volbou „Domů“</td>
+                        <td class="col-test"><code>tests/portal/test_home_dashboard.py::test_tc_us17_02_persistent_home_navigation_link</code> (ř. 77, 82–83 z <code>/profile</code>; ř. 88, 90–91 z <code>/courses</code>: <code>expect(home_link).to_be_visible()</code>, proklik a <code>expect(page).to_have_url(home_page.url)</code>, <code>welcome_section.to_be_visible()</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-18">
+                        <td class="col-us"><span class="us-pill">US-18</span></td>
+                        <td class="col-ac">AC-1: Formulář profilu předvyplní stávající data uživatele: jméno, e-mail, IČO a telefon</td>
+                        <td class="col-test"><code>tests/profile/test_profile.py::test_tc_us18_01_prefilled_data_and_successful_update</code> (ř. 31–32: jméno neprázdné; ř. 35–36: e-mail; ř. 39, 42: viditelnost telefonu a IČO; ř. 60–63: po uložení a znovunačtení předvyplněné jméno, telefon i IČO)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-18">
+                        <td class="col-us"><span class="us-pill">US-18</span></td>
+                        <td class="col-ac">AC-2: Jméno a e-mail jsou povinná pole; e-mail musí mít platný formát a nesmí být obsazen jiným uživatelem</td>
+                        <td class="col-test"><code>tests/profile/test_profile.py::test_tc_us18_02_mandatory_fields_and_email_format_validation</code> (ř. 73–75 neplatný formát; ř. 80–81 prázdný e-mail; ř. 86–87 prázdné jméno); <code>test_tc_us18_03_duplicate_email_collision</code> (ř. 98–99 kolize e-mailu)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-18">
+                        <td class="col-us"><span class="us-pill">US-18</span></td>
+                        <td class="col-ac">AC-3: IČO a telefon slouží jako doplňkové fakturační údaje (nepovinné)</td>
+                        <td class="col-test"><code>tests/profile/test_profile.py::test_tc_us18_01_prefilled_data_and_successful_update</code> (ř. 54–63 uložení vyplněných); <code>test_tc_us18_06_clear_optional_ico_and_phone</code> (ř. 138–145 vymazání a uložení prázdných, <code>to_have_value(&quot;&quot;)</code>)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-18">
+                        <td class="col-us"><span class="us-pill">US-18</span></td>
+                        <td class="col-ac">AC-4: Pokud je IČO vyplněno, systém ověří jeho platnost</td>
+                        <td class="col-test"><code>tests/profile/test_profile.py::test_tc_us18_04_invalid_ico_validation</code> (ř. 110, 113–114: zůstává na <code>/profile</code>, <code>expect(ico_error).to_be_visible()</code>, <code>to_have_text(&quot;Neplatné IČO&quot;)</code>); platné IČO v <code>test_tc_us18_01</code> (ř. 52–63)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-18">
+                        <td class="col-us"><span class="us-pill">US-18</span></td>
+                        <td class="col-ac">AC-5: Pokud je telefon vyplněn, ověřuje se platný formát telefonního čísla</td>
+                        <td class="col-test"><code>tests/profile/test_profile.py::test_tc_us18_05_invalid_phone_validation</code> (ř. 125, 128–129: zůstává na <code>/profile</code>, <code>expect(phone_error).to_be_visible()</code>, <code>to_have_text(&quot;Neplatné telefonní číslo&quot;)</code>); platný telefon v <code>test_tc_us18_01</code> (ř. 51–62)</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-18">
+                        <td class="col-us"><span class="us-pill">US-18</span></td>
+                        <td class="col-ac">AC-6: Po úspěšném uložení formuláře je uživatel informován o provedené aktualizaci a přesměrován na domovskou stránku</td>
+                        <td class="col-test"><code>tests/profile/test_profile.py::test_tc_us18_01_prefilled_data_and_successful_update</code> (ř. 54–56: <code>expect(page).to_have_url(.../home)</code>) a <code>test_tc_us18_06</code> (ř. 138–140) — ověřuje přesměrování na <code>/home</code> a perzistenci dat, ale <strong>neověřuje</strong> žádné potvrzovací hlášení informující uživatele o provedené aktualizaci</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-19">
+                        <td class="col-us"><span class="us-pill">US-19</span></td>
+                        <td class="col-ac">Nepřihlášenému návštěvníkovi je přístupný pouze úvodní rozcestník, katalog kurzů, detail kurzu a formuláře pro přihlášení, registraci a obnovu hesla.</td>
+                        <td class="col-test"><code>tests/security/test_rbac.py::test_tc_us19_01_public_sections_availability_for_guest</code> (ř. 59, 64–66, 71–74, 79, 82: <code>expect(...)</code> pro <code>/</code>, <code>/courses</code>, <code>/courses/1</code>, <code>/login</code>, <code>/register</code>); <code>tests/auth/test_forgot_password.py::test_tc_us05_01_successful_password_reset_request_for_registered_email</code> (ř. 21–22: <code>expect(...)</code> pro <code>/forgot-password</code>).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-19">
+                        <td class="col-us"><span class="us-pill">US-19</span></td>
+                        <td class="col-ac">Privátní akce (zápis na termín, přehled mých kurzů, úprava profilu, správa kurzů) vyžadují přihlášení; nepřihlášený uživatel je na privátních stránkách přesměrován na katalog kurzů.</td>
+                        <td class="col-test"><code>tests/security/test_rbac.py::test_tc_us19_02_prevention_of_unauthenticated_access_to_private_routes</code> (ř. 89–90 <code>/profile</code>, ř. 95 <code>/my-courses</code>, ř. 100 <code>/courses/create</code>: <code>expect(page).to_have_url(self.courses_page.url)</code>); <code>tests/courses/test_enrollment.py::test_tc_us12_04_prevention_of_enrollment_for_unauthorized_roles</code> (ř. 118 <code>/courses/32/register</code>: <code>expect(page).to_have_url(re.compile(r&quot;.*/courses&quot;))</code>).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-19">
+                        <td class="col-us"><span class="us-pill">US-19</span></td>
+                        <td class="col-ac">Lektorské akce (vytvoření kurzu, vypsání termínu, zobrazení seznamu účastníků) jsou dostupné výhradně lektorům; zákazníkům je přístup odmítnut.</td>
+                        <td class="col-test"><code>tests/security/test_rbac.py::test_tc_us19_03_lector_tools_accessibility_for_lector_role</code> (ř. 109, 114, 120, 123–124); <code>tests/courses/test_course_iterations.py::test_tc_us15_01_create_new_iteration_success</code> (ř. 53); <code>tests/security/test_rbac.py::test_tc_us19_04_prevention_of_customer_access_to_lector_operations_ui</code> (ř. 135–136, 141, 146, 150, 154) a <code>test_tc_us19_08_prevention_of_unauthorized_data_manipulation_via_api</code> (ř. 237: <code>assert response.status in (401, 403)</code>).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-19">
+                        <td class="col-us"><span class="us-pill">US-19</span></td>
+                        <td class="col-ac">Zápis na běhy kurzů je vyhrazen pouze zákazníkům; lektor se na kurz zapisovat nemůže.</td>
+                        <td class="col-test"><code>tests/security/test_rbac.py::test_tc_us19_05_restriction_of_enrollment_for_lector_role</code> (ř. 165: <code>expect(self.courses_page.enroll_buttons).not_to_be_visible()</code>, ř. 170: <code>expect(self.enroll_page.heading).not_to_be_visible()</code>); doplňkově <code>tests/courses/test_enrollment.py::test_tc_us12_04_prevention_of_enrollment_for_unauthorized_roles</code> (ř. 129).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-19">
+                        <td class="col-us"><span class="us-pill">US-19</span></td>
+                        <td class="col-ac">Interní údržbové funkce systému nesmí být běžným uživatelům ani návštěvníkům přístupné.</td>
+                        <td class="col-test"><code>tests/security/test_rbac.py::test_tc_us19_06_unavailability_of_maintenance_interfaces</code> (ř. 175–189, ř. 187: <code>assert status in (403, 404)</code> pro <code>/artisan</code>, <code>/migrate</code>, <code>/system-cache</code>, <code>/_ignition</code>, <code>/telescope</code>; pozn.: ověřeno pro neautentizovaný přístup, ne s cookies běžného zákazníka).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-20">
+                        <td class="col-us"><span class="us-pill">US-20</span></td>
+                        <td class="col-ac">Veškeré formuláře odesílané uživatelem jsou chráněny proti podvržení z jiných webových stránek.</td>
+                        <td class="col-test"><code>tests/security/test_csrf.py::test_tc_us20_01_presence_of_valid_csrf_token</code> (ř. 34–35 pro <code>/login</code>, ř. 43–44 pro <code>/register</code>: <code>assert xsrf_cookie is not None</code> a <code>len(...) &gt; 0</code>; ostatní formuláře nejsou jednotlivě kontrolovány).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-20">
+                        <td class="col-us"><span class="us-pill">US-20</span></td>
+                        <td class="col-ac">Neautorizované nebo podvržené pokusy o odeslání formuláře jsou systémem automaticky odmítnuty.</td>
+                        <td class="col-test"><code>tests/security/test_csrf.py::test_tc_us20_02_rejection_of_request_with_missing_or_invalid_csrf_token</code> (ř. 52–61 POST <code>/login</code> s podvrženým <code>X-XSRF-TOKEN</code>, ř. 64: <code>assert response.status in (403, 419)</code>).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-20">
+                        <td class="col-us"><span class="us-pill">US-20</span></td>
+                        <td class="col-ac">Při každém přihlášení a odhlášení systém zahájí nové bezpečné přihlášení, aby nebylo možné zneužít předchozí relaci.</td>
+                        <td class="col-test"><code>tests/security/test_csrf.py::test_tc_us20_03_session_regeneration_on_login_and_logout</code> (ř. 89: <code>assert anon_session != auth_session</code>, ř. 103: <code>assert auth_session != post_logout_session</code>); doplňkově <code>tests/auth/test_logout.py::test_tc_us04_02_session_invalidation_and_storage_cleanup</code> (ř. 67, 81).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-21">
+                        <td class="col-us"><span class="us-pill">US-21</span></td>
+                        <td class="col-ac">Horní navigační lišta obsahuje pro nepřihlášeného i přihlášeného uživatele odkaz „Kitner“ vedoucí na externí web <code>https://kitner.cz/</code>.</td>
+                        <td class="col-test"><code>tests/navigation/test_ui_navigation.py::test_tc_us21_01_external_kitner_link_in_navbar_for_all_roles</code> (ř. 61–63 host, ř. 69–74 zákazník na <code>/courses</code> i <code>/my-courses</code>, ř. 81–82 lektor: <code>kitner_link</code> viditelný s <code>href=&quot;https://kitner.cz/&quot;</code>; ř. 92 proklik a ověření cílové URL).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-21">
+                        <td class="col-us"><span class="us-pill">US-21</span></td>
+                        <td class="col-ac">Přihlašovací stránka nabízí přímý odkaz na registraci nového účtu („Zaregistrujte se zde“) a odkaz na obnovu zapomenutého hesla („Zapomněli jste heslo?“).</td>
+                        <td class="col-test"><code>tests/navigation/test_ui_navigation.py::test_tc_us21_02_login_page_cross_links_register_and_forgot_password</code> (ř. 103–107: <code>register_link</code> viditelný, proklik na <code>/register</code> + <code>register_button</code>; ř. 112–117: <code>forgot_password_link</code> viditelný, proklik na <code>/forgot-password</code> + formulář); doplňkově <code>tests/auth/test_login.py::test_tc_us03_06</code> (ř. 142–147).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-21">
+                        <td class="col-us"><span class="us-pill">US-21</span></td>
+                        <td class="col-ac">V přehledu „Moje kurzy“ se u každého kurzu zobrazuje jeho náhledový obrázek (případně výchozí zástupný obrázek).</td>
+                        <td class="col-test"><code>tests/navigation/test_ui_navigation.py::test_tc_us21_03_my_courses_custom_and_placeholder_images</code> (ř. 129 viditelnost <code>course_images</code>, ř. 132–144 ověření přítomnosti vlastního <code>/storage/</code> i zástupného <code>placeholder</code> obrázku a <code>complete === true &amp;&amp; naturalWidth &gt; 0</code> u všech obrázků).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-21">
+                        <td class="col-us"><span class="us-pill">US-21</span></td>
+                        <td class="col-ac">Při vypsání nového běhu kurzu vybírá lektor den konání z pevného seznamu dnů v týdnu (Pondělí až Neděle) a datum i čas zadává přes výběr data a času.</td>
+                        <td class="col-test"><code>tests/navigation/test_ui_navigation.py::test_tc_us21_04_iteration_day_select_and_date_time_inputs</code> (ř. 158–161 <code>&lt;select&gt;</code> se 7 dny Pondělí–Neděle, ř. 167–169 <code>type=&quot;date&quot;</code> a <code>type=&quot;time&quot;</code>, ř. 180–189 uložení a perzistence na detailu) a <code>test_tc_us21_06_reject_unselected_day_of_week_on_iteration_create</code> (ř. 265–269 odmítnutí nevybraného dne). <em>Pozn.: oba testy v živé aplikaci odhalují reálný defekt (detail neukazuje den/čas/místo a formulář přijme prázdný den).</em></td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-21">
+                        <td class="col-us"><span class="us-pill">US-21</span></td>
+                        <td class="col-ac">Stránky aplikace zobrazují v záložce prohlížeče jednotný titulek „Testování“ a přizpůsobují zobrazení horní navigace šířce obrazovky.</td>
+                        <td class="col-test"><code>tests/navigation/test_ui_navigation.py::test_tc_us21_05_unified_page_title_and_responsive_navbar</code> (ř. 199–225 ověření titulku <code>Testování</code> na všech veřejných, zákaznických i lektorských stránkách; ř. 234 kontrola <code>scrollWidth &lt;= clientWidth</code> na <code>768×1024</code> a <code>375×812</code>; ř. 240–244 hamburger menu a proklik). <em>Pozn.: v živé aplikaci test odhaluje horizontální přetečení na <code>375×812</code> (478 &gt; 375 px).</em></td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-22">
+                        <td class="col-us"><span class="us-pill">US-22</span></td>
+                        <td class="col-ac">Přímé otevření odkazu nebo obnovení libovolné podstránky v prohlížeči načte aplikaci korektně bez chyby.</td>
+                        <td class="col-test"><code>tests/portal/test_direct_urls_loading_errors.py::test_tc_us22_01_direct_url_open_and_reload_f5_without_error</code> (ř. 63–123 přímé otevření i <code>F5</code> reload všech veřejných, zákaznických i lektorských cest včetně seznamu účastníků + <code>pageerror == 0</code>) a <code>test_tc_us22_06_direct_private_urls_redirect_guest_to_courses</code> (ř. 281–284 přímé otevření <code>/home</code>, <code>/my-courses</code>, <code>/profile</code> hostem; <em>odhaluje defekt na <code>/home</code></em>).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-22">
+                        <td class="col-us"><span class="us-pill">US-22</span></td>
+                        <td class="col-ac">Během načítání dat (katalog kurzů, detail kurzu, moje kurzy, seznam účastníků, uživatelský profil) aplikace uživateli zobrazuje indikátor načítání („Loading...“).</td>
+                        <td class="col-test"><code>tests/portal/test_direct_urls_loading_errors.py::test_tc_us22_02_loading_indicator_displayed_during_slow_api</code> (ř. 139–145, 149–168: deterministické pozdržení API přes <code>page.route(...)</code>, ověření <code>expect(loading_indicator).to_be_visible()</code> a následného skrytí + vykreslení dat na všech 5 datových stránkách).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-22">
+                        <td class="col-us"><span class="us-pill">US-22</span></td>
+                        <td class="col-ac">Při zadání neexistující adresy, otevření neexistujícího kurzu nebo při dočasném selhání načtení dat se aplikace nerozbije a poskytne uživateli srozumitelný stav.</td>
+                        <td class="col-test"><code>tests/portal/test_direct_urls_loading_errors.py::test_tc_us22_03_nonexistent_url_behavior_for_guest_and_logged_in</code> (ř. 180–196 neexistující URL pro hosta i přihlášeného), <code>test_tc_us22_04_invalid_or_nonexistent_course_id_detail</code> (ř. 204–208 ID <code>999999</code>, <code>0</code>, <code>-1</code>, <code>abc</code>) a <code>test_tc_us22_05_clear_error_feedback_on_api_500_and_recovery</code> (ř. 226–274 simulace HTTP 500 a zotavení F5 na 4 stránkách). <em>Pozn.: testy odhalují reálné defekty aplikace (bílá obrazovka u 404/ID a tichý prázdný stav při HTTP 500).</em></td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-23">
+                        <td class="col-us"><span class="us-pill">US-23</span></td>
+                        <td class="col-ac">Pokud již přihlášený uživatel odešle formulář přihlášení, registrace nebo obnovy hesla, systém akci neprovede a vrátí jej zpět do aplikace.</td>
+                        <td class="col-test"><code>tests/auth/test_authenticated_auth_access.py::test_tc_us23_03_submit_auth_forms_in_second_tab_while_logged_in</code> (ř. 90–119: přednačtené formuláře <code>/login</code>, <code>/register</code>, <code>/forgot-password</code> v druhé záložce během aktivní relace, ověření přesměrování na <code>/courses</code>, zachování identity na <code>/profile</code> a nevytvoření duplicitního účtu). <em>Pozn.: v živé aplikaci test odhaluje defekt při odeslání <code>/register</code> v druhé záložce.</em></td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="covered" data-us="US-23">
+                        <td class="col-us"><span class="us-pill">US-23</span></td>
+                        <td class="col-ac">Chování stránek přihlášení, registrace a obnovy hesla je pro již přihlášeného uživatele jednoznačně definované.</td>
+                        <td class="col-test"><code>tests/auth/test_authenticated_auth_access.py::test_tc_us23_01_logged_in_customer_redirected_from_login</code> (ř. 44–47), <code>test_tc_us23_02_logged_in_customer_redirected_from_register_and_forgot_password</code> (ř. 59–68), <code>test_tc_us23_04_logged_in_lector_redirected_from_auth_pages</code> (ř. 131–133) a <code>test_tc_us23_05_browser_back_to_login_after_successful_login</code> (ř. 148–149). <em>Pozn.: v živé aplikaci testy odhalují defekt – přihlášený uživatel není z auth stránek přesměrován na <code>/courses</code>.</em></td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="covered" data-us="US-24">
+                        <td class="col-us"><span class="us-pill">US-24</span></td>
+                        <td class="col-ac">Přihlášení uživatele zůstává aktivní po výchozí dobu 120 minut.</td>
+                        <td class="col-test"><code>tests/auth/test_session_lifetime.py::test_tc_us24_01_session_cookie_default_lifetime_120_minutes</code> (ř. 72–86 ověření <code>Expires</code> = 120 min ±2 min u <code>laravel_session</code> i <code>XSRF-TOKEN</code> a <code>HttpOnly=True</code>; ř. 91–100 přístup na <code>/profile</code>, <code>/my-courses</code>, <code>/home</code>) a <code>test_tc_us24_04_session_lifetime_extended_by_user_activity</code> (ř. 181–197 ověření prodloužení expirace při běžné aktivitě).</td>
+                        <td class="col-status"><span class="status-badge badge-covered">pokryto</span></td>
+                    </tr>
+                    <tr class="" data-status="partial" data-us="US-24">
+                        <td class="col-us"><span class="us-pill">US-24</span></td>
+                        <td class="col-ac">Po vypršení platnosti přihlášení je uživatel odhlášen a pro pokračování v privátních sekcích se musí znovu přihlásit.</td>
+                        <td class="col-test"><code>tests/auth/test_session_lifetime.py::test_tc_us24_02_auto_logout_after_session_expiration_and_relogin</code> (ř. 103–133) a <code>test_tc_us24_03_private_form_submission_rejected_after_session_expiration</code> (ř. 135–167) — testy jsou implementovány, ale označeny <code>@pytest.mark.skip</code> (<strong>BLOKOVÁNO</strong>: sdílený server má napevno <code>SESSION_LIFETIME=120 min</code> a TC zakazuje umělé mazání cookie).</td>
+                        <td class="col-status"><span class="status-badge badge-partial">částečně (krok se provede, výsledek se neověří)</span></td>
+                    </tr>
+                    <tr class="us-group-start" data-status="missing" data-us="US-25">
+                        <td class="col-us"><span class="us-pill">US-25</span></td>
+                        <td class="col-ac">Uživatel může zrušit svou registraci na běh kurzu, na který je aktuálně přihlášen.</td>
+                        <td class="col-test">—</td>
+                        <td class="col-status"><span class="status-badge badge-missing">chybí test</span></td>
+                    </tr>
+                    <tr class="" data-status="missing" data-us="US-25">
+                        <td class="col-us"><span class="us-pill">US-25</span></td>
+                        <td class="col-ac">Po potvrzení zrušení registrace je uživatel odebrán ze seznamu přihlášených účastníků.</td>
+                        <td class="col-test">—</td>
+                        <td class="col-status"><span class="status-badge badge-missing">chybí test</span></td>
+                    </tr>
+                    <tr class="" data-status="missing" data-us="US-25">
+                        <td class="col-us"><span class="us-pill">US-25</span></td>
+                        <td class="col-ac">Uvolněné místo je dostupné pro další zájemce o kurz.</td>
+                        <td class="col-test">—</td>
+                        <td class="col-status"><span class="status-badge badge-missing">chybí test</span></td>
+                    </tr>
+                    <tr class="" data-status="missing" data-us="US-25">
+                        <td class="col-us"><span class="us-pill">US-25</span></td>
+                        <td class="col-ac">Zrušení registrace je uživateli potvrzeno zobrazením odpovídající zprávy.</td>
+                        <td class="col-test">—</td>
+                        <td class="col-status"><span class="status-badge badge-missing">chybí test</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="empty-state" id="emptyState">Žádný řádek neodpovídá zvolenému filtru a vyhledávání.</div>
+        </section>
+
+        <section class="oos-section" aria-label="Co je mimo rozsah">
+            <h2><span>&#9888;</span> Co je mimo rozsah (základní přehled)</h2>
+            <p class="oos-intro">
+                Níže jsou shrnuty oblasti a technické limity, které aktuální E2E automatizované testy v <code>tests/</code> nemohou spolehlivě ověřit nebo nejsou v současném rozsahu sady implementovány:
+            </p>
+            <div class="oos-grid">
+                <div class="oos-card">
+                    <h3>1. E-mailové toky a kryptografické tokeny (US-05, US-06, US-07, US-12)</h3>
+                    <ul>
+                        <li><strong>Chybí testovací mail server a přístup do DB:</strong> E2E sada nemá integraci na SMTP/Mailpit/Mailhog ani přímý přístup k databázi či podpisovému klíči aplikace.</li>
+                        <li><strong>Reset hesla a ověření e-mailu:</strong> Nelze ověřit doručení e-mailů ani dokončit toky s reálně vygenerovaným, platným, expirovaným či jednou použitým tokenem/HMAC podpisem (testy <code>test_tc_us06_01</code>, <code>test_tc_us06_04</code> a <code>test_tc_us07_01</code> používají fiktivní tokeny/podpisy; <code>test_tc_us07_03</code> volá POST endpoint přímo přes <code>fetch()</code>).</li>
+                        <li><strong>Potvrzovací e-mail po registraci na běh (US-12):</strong> Ověřuje se pouze UI potvrzení v prohlížeči, nikoli doručení e-mailu.</li>
+                    </ul>
+                </div>
+
+                <div class="oos-card">
+                    <h3>2. Sdílené prostředí bez DB seedu/resetu (US-09 až US-16, US-18)</h3>
+                    <ul>
+                        <li><strong>Závislost na předvyplněných datech:</strong> Testy běží nad sdíleným prostředím <code>testovani.kitner.cz</code> bez DB resetu (spoléhají např. na plně obsazený běh ID <code>1</code>, volné běhy <code>32</code>/<code>35</code> a více zapsaných kurzů u <code>data/test_user.json</code>) a náležitosti katalogu/detailu ověřují zpravidla na první kartě (<code>.first</code>).</li>
+                        <li><strong>Jediný lektorský účet (US-15, US-16):</strong> Nelze z UI ověřit autorskou vazbu mezi dvěma reálnými lektory ani cizí kurzy jiného lektora (testy <code>TC-US15-08</code> a <code>TC-US16-04</code> používají neexistující ID <code>999999</code>); v US-16 se čte předvyplněný běh <code>1</code> místo end-to-end ověření nově zapsaného studenta a netestuje se API autorizace endpointu účastníků.</li>
+                        <li><strong>Změna e-mailu v profilu (US-18):</strong> Ověřuje se pouze zamítnutí neplatného/prázdného/obsazeného e-mailu; úspěšná změna e-mailu a znovupřihlášení jsou mimo rozsah, aby se nezměnily údaje sdílené fixture <code>registered_user</code>.</li>
+                    </ul>
+                </div>
+
+                <div class="oos-card">
+                    <h3>3. Média a nahrávání souborů (US-14)</h3>
+                    <ul>
+                        <li><strong>Neobrazové soubory a limity:</strong> Testy neověřují nahrání neobrazových souborů (např. PDF/TXT) ani překročení limitu velikosti souboru.</li>
+                        <li><strong>Vykreslení v katalogu:</strong> Neověřuje se skutečné vykreslení nahraného náhledového obrázku na kartě nově vytvořeného kurzu v katalogu.</li>
+                    </ul>
+                </div>
+
+                <div class="oos-card">
+                    <h3>4. Technická blokace expirace a neexistující funkce (US-24, US-25)</h3>
+                    <ul>
+                        <li><strong>US-21 až US-23 doplněny (100 % schválených TC):</strong> Manuální TC i automatizované testy pro <code>US-21</code> až <code>US-24</code> jsou kompletně implementovány (<code>tests/navigation/test_ui_navigation.py</code>, <code>tests/portal/test_direct_urls_loading_errors.py</code>, <code>tests/auth/test_authenticated_auth_access.py</code>, <code>tests/auth/test_session_lifetime.py</code>). U <code>US-22</code> je použito deterministické zachycení API přes <code>page.route(...)</code>.</li>
+                        <li><strong>Odhalené defekty živé aplikace (bez oslabení assertů):</strong> Nové přísné testy záměrně odhalují reálné defekty aplikace v <code>US-21</code> (přetečení na <code>375×812</code>, validace dne v týdnu, detail běhu), <code>US-22</code> (bílá obrazovka 404/ID, tichý HTTP 500, <code>/home</code> pro hosta) a <code>US-23</code> (nepřesměrování přihlášeného z auth stránek).</li>
+                        <li><strong>US-24 (120min serverová expirace – BLOKOVÁNO):</strong> Testy <code>TC-US24-01</code> a <code>TC-US24-04</code> ověřují 120min TTL cookie a prodloužení aktivitou (3× PASS). Přirozené vypršení po 121 min (<code>TC-US24-02</code>, <code>TC-US24-03</code>) zůstává <code>@pytest.mark.skip</code> bez testovacího prostředí se zkrácenou <code>SESSION_LIFETIME</code>.</li>
+                        <li><strong>US-25 (Zrušení registrace na běh kurzu – mimo rozsah):</strong> Funkce v aplikaci neexistuje (chybí ovládací prvky i backend endpoint) a nemá schválené manuální TC.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            Vygenerováno auditem automatizovaných testů proti <code>user stories/požadavky_ust_podle_src_kontrola.md</code>.
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const searchInput = document.getElementById('searchInput');
+            const rows = Array.from(document.querySelectorAll('#coverageBody tr'));
+            const visibleCountEl = document.getElementById('visibleCount');
+            const emptyStateEl = document.getElementById('emptyState');
+
+            let activeFilter = 'all';
+
+            function applyFilters() {
+                const query = searchInput.value.trim().toLowerCase();
+                let visible = 0;
+
+                rows.forEach((row) => {
+                    const status = row.getAttribute('data-status');
+                    const matchesStatus = activeFilter === 'all' || status === activeFilter;
+                    const matchesQuery = !query || row.textContent.toLowerCase().includes(query);
+                    const show = matchesStatus && matchesQuery;
+                    row.style.display = show ? '' : 'none';
+                    if (show) visible += 1;
+                });
+
+                visibleCountEl.textContent = String(visible);
+                emptyStateEl.style.display = visible === 0 ? 'block' : 'none';
+            }
+
+            filterButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    filterButtons.forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    activeFilter = btn.getAttribute('data-filter');
+                    applyFilters();
+                });
+            });
+
+            searchInput.addEventListener('input', applyFilters);
+        })();
+    </script>
+</body>
+</html>

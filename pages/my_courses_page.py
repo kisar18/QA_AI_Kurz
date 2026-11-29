@@ -14,6 +14,7 @@ class MyCoursesPage(BasePage):
         self.course_names: Locator = page.get_by_test_id("course_name")
         self.course_descriptions: Locator = page.get_by_test_id("course_description")
         self.course_prices: Locator = page.get_by_test_id("course_price")
+        self.course_images: Locator = page.get_by_test_id("course_image")
         self.date_time_from: Locator = page.get_by_test_id("date_time_from")
         self.date_time_to: Locator = page.get_by_test_id("date_time_to")
         self.day_information: Locator = page.get_by_test_id("day_information")
@@ -21,3 +22,9 @@ class MyCoursesPage(BasePage):
         # Tlačítko pro detail na kartě kurzu v mých kurzech sdílí testid registration_link
         self.detail_buttons: Locator = page.get_by_test_id("registration_link")
         self.see_more_buttons: Locator = self.detail_buttons
+
+    def get_images_load_info(self) -> list[dict]:
+        """Vrátí metadata načtení (src, complete, naturalWidth) všech obrázků kurzů v přehledu."""
+        return self.course_images.evaluate_all(
+            "els => els.map(e => ({src: e.getAttribute('src') || '', complete: e.complete, naturalWidth: e.naturalWidth}))"
+        )
