@@ -36,3 +36,7 @@ blob-report/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Cloned application source code
+app_src/
+
