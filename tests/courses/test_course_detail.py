@@ -104,10 +104,6 @@ class TestCourseDetail:
         expect(page).to_have_url(re.compile(r".*/register"))
         step("Ověřeno přesměrování z detailu kurzu na registrační formulář /register")
 
-    @pytest.mark.xfail(
-        reason="Aplikace pro neexistující kurz nevrací HTTP 404 Not Found ani chybovou stránku, ale vrací stavový kód 200 a prázdný kontejner",
-        strict=True,
-    )
     def test_tc_us10_04_non_existent_course_id_handling(self, page: Page):
         """[TC-US10-04] Zpracování požadavku na neexistující ID kurzu."""
         response = page.goto(f"{self.courses_page.base_url}/courses/999999")

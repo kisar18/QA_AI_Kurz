@@ -1,7 +1,7 @@
 # Přehled automatizovaných testů (Test Catalog)
 
 > Automaticky vygenerovaný přehled všech testů, kroků a kontrol v projektu.
-> Datum vygenerování: **2026-11-23 19:41:22**
+> Datum vygenerování: **2026-11-29 15:32:28**
 
 ## Souhrnná statistika
 
@@ -28,7 +28,7 @@
 *Počet testů v oblasti: **40***
 
 ### Soubor: `tests/auth/test_email_verification.py`
-#### `TestDemoEmailVerification` -> `test_tc_us07_01_successful_email_verification_with_valid_link` (řádek 27) `[xfail(reason='Defekt infrastruktury/aplikace: Nelze vygenerovat a doručit platný podepsaný odkaz kvůli vyčerpané kvótě Mailtrap na backendu (500)', strict=True)]`
+#### `TestDemoEmailVerification` -> `test_tc_us07_01_successful_email_verification_with_valid_link` (řádek 23)
 
 **Popis:** [TC-US07-01] Úspěšné ověření e-mailu pomocí platného podepsaného odkazu.
 
@@ -45,7 +45,7 @@
 5. 🔍 **Kontrola:** Ověřeno potvrzení o úspěšném ověření e-mailu
    - Technicky: `expect(self.verify_page.status_message).to_be_visible()`
 
-#### `TestDemoEmailVerification` -> `test_tc_us07_02_tampered_or_expired_verification_link_rejected` (řádek 45)
+#### `TestDemoEmailVerification` -> `test_tc_us07_02_tampered_or_expired_verification_link_rejected` (řádek 41)
 
 **Popis:** [TC-US07-02] Odmítnutí pozměněného nebo vypršeného ověřovacího odkazu.
 
@@ -65,7 +65,7 @@
 7. 🔍 **Kontrola:** Ověřeno odmítnutí požadavku serverem se stavem 403 Forbidden a zobrazení INVALID SIGNATURE
    - Technicky: `expect(self.verify_page.invalid_signature_text).to_be_visible()`
 
-#### `TestDemoEmailVerification` -> `test_tc_us07_03_resend_verification_link_request` (řádek 72) `[xfail(reason='Defekt aplikace: Backend testovani.kitner.cz selhává při odesílání ověřovacího e-mailu kvůli vyčerpané kvótě Mailtrap (500 TransportException)', strict=True)]`
+#### `TestDemoEmailVerification` -> `test_tc_us07_03_resend_verification_link_request` (řádek 64)
 
 **Popis:** [TC-US07-03] Opětovné vyžádání nového ověřovacího odkazu z rozhraní aplikace.
 
@@ -84,7 +84,7 @@
 6. 🔍 **Kontrola:** Ověřeno úspěšné přijetí požadavku serverem pro odeslání nového odkazu
    - Technicky: `step('Ověřeno úspěšné přijetí požadavku serverem pro odeslání nového odkazu')`
 
-#### `TestDemoEmailVerification` -> `test_tc_us07_04_rate_limiting_resend_verification` (řádek 87)
+#### `TestDemoEmailVerification` -> `test_tc_us07_04_rate_limiting_resend_verification` (řádek 79)
 
 **Popis:** [TC-US07-04] Ochrana proti zahlcení (Rate Limiting) při opakovaném vyžádání ověření.
 
@@ -107,7 +107,7 @@
    - Technicky: `step('Ověřeno, že server při opakovaném vyžádání aktivoval Rate Limiting (stavový kód 429 Too Many Requests)')`
 
 ### Soubor: `tests/auth/test_forgot_password.py`
-#### `TestDemoForgotPassword` -> `test_tc_us05_01_successful_password_reset_request_for_registered_email` (řádek 21) `[xfail(reason='Defekt aplikace: Backend testovani.kitner.cz selhává při odesílání e-mailu kvůli vyčerpané kvótě Mailtrap (500 Internal Server Error) nebo throttlingu (422)', strict=True)]`
+#### `TestDemoForgotPassword` -> `test_tc_us05_01_successful_password_reset_request_for_registered_email` (řádek 17)
 
 **Popis:** [TC-US05-01] Úspěšné odeslání žádosti o reset hesla pro registrovaný e-mail.
 
@@ -125,7 +125,7 @@
 6. 🔍 **Kontrola:** Ověřeno zobrazení potvrzovací zprávy o odeslání resetovacího odkazu
    - Technicky: `expect(self.forgot_page.status_message).to_contain_text('Odkaz na obnovení hesla')`
 
-#### `TestDemoForgotPassword` -> `test_tc_us05_02_validation_mandatory_email_field` (řádek 36)
+#### `TestDemoForgotPassword` -> `test_tc_us05_02_validation_mandatory_email_field` (řádek 32)
 
 **Popis:** [TC-US05-02] Validace povinného pole při odeslání prázdného formuláře.
 
@@ -142,7 +142,7 @@
 6. 🔍 **Kontrola:** Ověřena validace povinného pole: zobrazena chybová hláška a stránka zůstala na /forgot-password
    - Technicky: `expect(page).to_have_url(self.forgot_page.url)`
 
-#### `TestDemoForgotPassword` -> `test_tc_us05_03_validation_invalid_email_format` (řádek 48)
+#### `TestDemoForgotPassword` -> `test_tc_us05_03_validation_invalid_email_format` (řádek 44)
 
 **Popis:** [TC-US05-03] Validace neplatného formátu e-mailové adresy.
 
@@ -158,7 +158,7 @@
 5. 🔍 **Kontrola:** Ověřena klientská validace formátu: formulář nebyl odeslán na server
    - Technicky: `expect(page).to_have_url(self.forgot_page.url)`
 
-#### `TestDemoForgotPassword` -> `test_tc_us05_04_non_existent_email_user_enumeration_prevention` (řádek 62) `[xfail(reason="Defekt aplikace: Prevence odhadování účtů (User Enumeration) selhává – systém vrací 'We can't find a user with that email address' namísto neutrálního potvrzení", strict=True)]`
+#### `TestDemoForgotPassword` -> `test_tc_us05_04_non_existent_email_user_enumeration_prevention` (řádek 54)
 
 **Popis:** [TC-US05-04] Odeslání žádosti pro neexistující e-mail a prevence odhadování účtů.
 
@@ -244,7 +244,7 @@
 6. 🔍 **Kontrola:** Ověřeno úspěšné přihlášení s normalizovaným e-mailem (velká písmena + okrajové mezery)
    - Technicky: `expect(self.login_page.logout_button).to_be_visible()`
 
-#### `TestDemoLogin` -> `test_tc_us03_04_unified_error_message_and_password_clearing` (řádek 86) `[xfail(reason='Defekt aplikace: Po neúspěšném pokusu o přihlášení nedochází k bezpečnostnímu vymazání pole hesla', strict=True)]`
+#### `TestDemoLogin` -> `test_tc_us03_04_unified_error_message_and_password_clearing` (řádek 82)
 
 **Popis:** [TC-US03-04] Jednotná chybová hláška a bezpečnostní vyčištění pole hesla.
 
@@ -269,7 +269,7 @@
 13. 🔍 **Kontrola:** Ověřeno automatické bezpečnostní vymazání pole hesla po chybě přihlášení
    - Technicky: `expect(self.login_page.password_input).to_have_value('')`
 
-#### `TestDemoLogin` -> `test_tc_us03_05_keyboard_accessibility_and_navigation` (řádek 115)
+#### `TestDemoLogin` -> `test_tc_us03_05_keyboard_accessibility_and_navigation` (řádek 111)
 
 **Popis:** [TC-US03-05] Přístupné ovládání přihlašovacího formuláře z klávesnice.
 
@@ -295,7 +295,7 @@
 13. 🔍 **Kontrola:** Klávesa Enter: Úspěšné odeslání přihlašovacího formuláře a přechod na /courses
    - Technicky: `expect(self.login_page.logout_button).to_be_visible()`
 
-#### `TestDemoLogin` -> `test_tc_us03_06_password_masking_and_navigation_links` (řádek 138)
+#### `TestDemoLogin` -> `test_tc_us03_06_password_masking_and_navigation_links` (řádek 134)
 
 **Popis:** [TC-US03-06] Maskování zadaného hesla a doprovodné navigační odkazy formuláře.
 
@@ -315,7 +315,7 @@
 7. 🔍 **Kontrola:** Ověřen odkaz pro obnovu hesla a funkční přesměrování na /forgot-password
    - Technicky: `expect(page).to_have_url(f'{self.login_page.base_url}/forgot-password')`
 
-#### `TestDemoLogin` -> `test_tc_us03_07_authenticated_user_access_to_login_page_redirects` (řádek 158) `[xfail(reason='Defekt aplikace: Přihlášený uživatel není automaticky přesměrován z /login zpět do aplikace; aplikace umožní opětovné zobrazení formuláře přihlášení', strict=True)]`
+#### `TestDemoLogin` -> `test_tc_us03_07_authenticated_user_access_to_login_page_redirects` (řádek 150)
 
 **Popis:** [TC-US03-07] Chování při pokusu o otevření stránky přihlášení již přihlášeným uživatelem.
 
@@ -847,7 +847,7 @@
    - Technicky: `expect(page).to_have_url(f'{self.register_page.base_url}/forgot-password')`
 
 ### Soubor: `tests/auth/test_reset_password.py`
-#### `TestDemoResetPassword` -> `test_tc_us06_01_successful_password_reset_with_valid_token` (řádek 19) `[xfail(reason='Defekt infrastruktury/aplikace: Nelze vygenerovat a doručit platný resetovací token kvůli vyčerpané kvótě Mailtrap (500 na /forgot-password)', strict=True)]`
+#### `TestDemoResetPassword` -> `test_tc_us06_01_successful_password_reset_with_valid_token` (řádek 15)
 
 **Popis:** [TC-US06-01] Úspěšné nastavení nového hesla s platným tokenem.
 
@@ -869,7 +869,7 @@
 9. 🔍 **Kontrola:** Ověřeno potvrzení o úspěšné změně hesla a nabídka odkazu na přihlášení
    - Technicky: `expect(self.reset_page.login_link).to_be_visible()`
 
-#### `TestDemoResetPassword` -> `test_tc_us06_02_validation_password_mismatch` (řádek 39)
+#### `TestDemoResetPassword` -> `test_tc_us06_02_validation_password_mismatch` (řádek 35)
 
 **Popis:** [TC-US06-02] Validace neshody nového hesla a kontrolního potvrzení.
 
@@ -887,7 +887,7 @@
 6. 🔍 **Kontrola:** Ověřeno zobrazení validační chyby při neshodě hesel
    - Technicky: `expect(self.reset_page.password_error).to_contain_text('The password field confirmation does not match.')`
 
-#### `TestDemoResetPassword` -> `test_tc_us06_03_invalid_or_tampered_token_rejection` (řádek 55) `[xfail(reason="Defekt aplikace: Frontend na /password-reset nezobrazuje v UI chybovou hlášku neplatného tokenu ('This password reset token is invalid'), ačkoliv server správně vrací 422", strict=True)]`
+#### `TestDemoResetPassword` -> `test_tc_us06_03_invalid_or_tampered_token_rejection` (řádek 47)
 
 **Popis:** [TC-US06-03] Pokus o nastavení hesla s neplatným nebo pozměněným tokenem.
 
@@ -909,7 +909,7 @@
 9. 🔍 **Kontrola:** Ověřeno zobrazení chybové zprávy pro uživatele v UI
    - Technicky: `expect(self.reset_page.status_div).to_be_visible()`
 
-#### `TestDemoResetPassword` -> `test_tc_us06_04_expired_or_already_used_token_rejection` (řádek 83) `[xfail(reason='Defekt aplikace: Frontend na /password-reset nezobrazuje v UI chybovou hlášku expirovaného/použitého tokenu, ačkoliv server správně vrací 422', strict=True)]`
+#### `TestDemoResetPassword` -> `test_tc_us06_04_expired_or_already_used_token_rejection` (řádek 71)
 
 **Popis:** [TC-US06-04] Pokus o použití vypršeného nebo již jednou použitého tokenu.
 
@@ -930,7 +930,7 @@
 8. 🔍 **Kontrola:** Ověřeno zobrazení informace o vypršení platnosti odkazu v UI
    - Technicky: `expect(self.reset_page.status_div).to_be_visible()`
 
-#### `TestDemoResetPassword` -> `test_tc_us06_05_security_rules_minimum_password_strength` (řádek 103)
+#### `TestDemoResetPassword` -> `test_tc_us06_05_security_rules_minimum_password_strength` (řádek 91)
 
 **Popis:** [TC-US06-05] Kontrola bezpečnostních pravidel pro minimální sílu hesla.
 
@@ -1030,7 +1030,7 @@ Pokrývá test casy:
 17. 🔍 **Kontrola:** Ověřeno, že tlačítko pro registraci je pro plně obsazený běh skryto
    - Technicky: `expect(enroll_btn).not_to_be_visible()`
 
-#### `TestCourseCapacity` -> `test_tc_us11_03_direct_url_access_to_fully_booked_iteration` (řádek 109) `[xfail(reason='Defekt aplikace: Backend neověřuje kapacitu a umožní odeslat registraci na plně obsazený běh bez zamítnutí', strict=True)]`
+#### `TestCourseCapacity` -> `test_tc_us11_03_direct_url_access_to_fully_booked_iteration` (řádek 105)
 
 **Popis:** [TC-US11-03] Zamezení přímého zápisu na plně obsazený běh přes přímou URL.
 
@@ -1080,7 +1080,7 @@ Pokrývá test casy:
 13. 🔍 **Kontrola:** Ověřeno úspěšné odeslání a přesměrování do přehledu kurzů
    - Technicky: `expect(page).to_have_url(re.compile('.*/courses/?$'), timeout=10000)`
 
-#### `TestCourseCreate` -> `test_tc_us14_02_validation_of_required_fields_and_numeric_values` (řádek 84) `[xfail(reason='Defekt aplikace: Formulář postrádá klientskou i serverovou validaci povinných polí a ukládá prázdný kurz', strict=True)]`
+#### `TestCourseCreate` -> `test_tc_us14_02_validation_of_required_fields_and_numeric_values` (řádek 80)
 
 **Popis:** [TC-US14-02] Validace povinných polí a číselných hodnot kapacity a ceny.
 
@@ -1097,7 +1097,7 @@ Pokrývá test casy:
 6. 🔍 **Kontrola:** Ověřeno, že záporná kapacita a nečíselná cena jsou odmítnuty
    - Technicky: `expect(page).to_have_url(self.course_create_page.url)`
 
-#### `TestCourseCreate` -> `test_tc_us14_03_rejection_of_image_with_invalid_aspect_ratio` (řádek 108)
+#### `TestCourseCreate` -> `test_tc_us14_03_rejection_of_image_with_invalid_aspect_ratio` (řádek 104)
 
 **Popis:** [TC-US14-03] Odmítnutí náhledového obrázku s nevyhovujícím poměrem stran.
 
@@ -1121,7 +1121,7 @@ Pokrývá test casy:
 13. 🔍 **Kontrola:** Ověřeno zamítnutí obrázku s poměrem stran 1:1 a zobrazení varovného alertu
    - Technicky: `step('Ověřeno zamítnutí obrázku s poměrem stran 1:1 a zobrazení varovného alertu')`
 
-#### `TestCourseCreate` -> `test_tc_us14_04_prevention_of_course_creation_for_customer_and_guest_rbac` (řádek 145) `[xfail(reason='Defekt aplikace (RBAC): Zákazník má neomezený přístup na formulář /courses/create', strict=True)]`
+#### `TestCourseCreate` -> `test_tc_us14_04_prevention_of_course_creation_for_customer_and_guest_rbac` (řádek 137)
 
 **Popis:** [TC-US14-04] Zamezení přístupu k tvorbě kurzu pro zákazníka a nepřihlášeného hosta (RBAC).
 
@@ -1141,7 +1141,7 @@ Pokrývá test casy:
 8. 🔍 **Kontrola:** Ověřeno, že nepřihlášený host nemá přístup k formuláři vytvoření kurzu
    - Technicky: `expect(self.course_create_page.heading).not_to_be_visible()`
 
-#### `TestCourseCreate` -> `test_tc_us14_05_acceptance_of_image_within_5_percent_aspect_ratio_tolerance` (řádek 170) `[xfail(reason='Defekt aplikace: Kontrola poměru stran používá chybný vzorec Math.abs(g-w) < 0.05 místo relativní 5% tolerance, takže odmítá obrázek 1280x750 s relativní odchylkou ~4 %', strict=True)]`
+#### `TestCourseCreate` -> `test_tc_us14_05_acceptance_of_image_within_5_percent_aspect_ratio_tolerance` (řádek 158)
 
 **Popis:** [TC-US14-05] Akceptace obrázku v rámci povolené 5% odchylky poměru stran.
 
@@ -1262,7 +1262,7 @@ Pokrývá test casy:
 7. 🔍 **Kontrola:** Ověřeno přesměrování z detailu kurzu na registrační formulář /register
    - Technicky: `expect(page).to_have_url(re.compile('.*/register'))`
 
-#### `TestCourseDetail` -> `test_tc_us10_04_non_existent_course_id_handling` (řádek 111) `[xfail(reason='Aplikace pro neexistující kurz nevrací HTTP 404 Not Found ani chybovou stránku, ale vrací stavový kód 200 a prázdný kontejner', strict=True)]`
+#### `TestCourseDetail` -> `test_tc_us10_04_non_existent_course_id_handling` (řádek 107)
 
 **Popis:** [TC-US10-04] Zpracování požadavku na neexistující ID kurzu.
 
@@ -1315,7 +1315,7 @@ Pokrývá test casy:
 13. 🔍 **Kontrola:** Ověřeno úspěšné uložení termínu a přesměrování na detail kurzu /courses/1
    - Technicky: `expect(self.courses_page.iterations_heading).to_be_visible()`
 
-#### `TestCourseIterations` -> `test_tc_us15_02_validation_of_required_fields_empty_form` (řádek 84) `[xfail(reason='Defekt aplikace: Formulář vypsání termínu postrádá validaci povinných polí a odešle i prázdný termín', strict=True)]`
+#### `TestCourseIterations` -> `test_tc_us15_02_validation_of_required_fields_empty_form` (řádek 80)
 
 **Popis:** [TC-US15-02] Validace povinných polí při odeslání prázdného nebo neúplného formuláře.
 
@@ -1330,7 +1330,7 @@ Pokrývá test casy:
 5. 🔍 **Kontrola:** Ověřeno, že prázdný formulář termínu nebyl odeslán
    - Technicky: `expect(page).to_have_url(re.compile('.*/create-iteration$'))`
 
-#### `TestCourseIterations` -> `test_tc_us15_03_prevention_of_iteration_creation_for_student_and_guest_rbac` (řádek 107) `[xfail(reason='Defekt aplikace (RBAC): Běžný zákazník má přístup k formuláři vypsání nového termínu běhu kurzu', strict=True)]`
+#### `TestCourseIterations` -> `test_tc_us15_03_prevention_of_iteration_creation_for_student_and_guest_rbac` (řádek 99)
 
 **Popis:** [TC-US15-03] Zamezení přístupu k vypsání nového termínu pro běžného studenta a hosta (RBAC).
 
@@ -1347,7 +1347,7 @@ Pokrývá test casy:
 6. 🔍 **Kontrola:** Ověřeno, že nepřihlášenému hostovi se formulář vytvoření termínu nezobrazí
    - Technicky: `expect(self.iteration_create_page.container).not_to_be_visible()`
 
-#### `TestCourseIterations` -> `test_tc_us15_04_logical_validation_of_chronological_sequence` (řádek 127) `[xfail(reason='Defekt aplikace: Formulář postrádá logickou validaci časové souslednosti (umožní konec před začátkem)', strict=True)]`
+#### `TestCourseIterations` -> `test_tc_us15_04_logical_validation_of_chronological_sequence` (řádek 115)
 
 **Popis:** [TC-US15-04] Logická validace časové souslednosti termínu kurzu.
 
@@ -1362,7 +1362,7 @@ Pokrývá test casy:
 5. 🔍 **Kontrola:** Ověřeno, že termín s datem ukončení před zahájením byl odmítnut
    - Technicky: `expect(page).to_have_url(re.compile('.*/create-iteration$'))`
 
-#### `TestCourseIterations` -> `test_tc_us15_05_create_iteration_online_format` (řádek 146)
+#### `TestCourseIterations` -> `test_tc_us15_05_create_iteration_online_format` (řádek 134)
 
 **Popis:** [TC-US15-05] Vypsání termínu s online formou výuky a kontrola zobrazení formátu.
 
@@ -1377,7 +1377,7 @@ Pokrývá test casy:
 5. 🔍 **Kontrola:** Ověřeno vypsání online termínu kurzu a zobrazení v detailu
    - Technicky: `expect(self.courses_page.course_detail).to_be_visible()`
 
-#### `TestCourseIterations` -> `test_tc_us15_06_multiple_independent_iterations_for_single_course` (řádek 163)
+#### `TestCourseIterations` -> `test_tc_us15_06_multiple_independent_iterations_for_single_course` (řádek 151)
 
 **Popis:** [TC-US15-06] Vypsání více nezávislých termínů k jednomu kurzu a souběžné zobrazení.
 
@@ -1397,7 +1397,7 @@ Pokrývá test casy:
 9. 🔍 **Kontrola:** Ověřena přítomnost {iteration_count} nezávislých termínů na detailu kurzu
    - Technicky: `step(f'Ověřena přítomnost {iteration_count} nezávislých termínů na detailu kurzu')`
 
-#### `TestCourseIterations` -> `test_tc_us15_07_validation_of_past_start_date` (řádek 192) `[xfail(reason='Defekt aplikace: Systém nevaliduje datum zahájení a umožní vypsat termín v minulosti', strict=True)]`
+#### `TestCourseIterations` -> `test_tc_us15_07_validation_of_past_start_date` (řádek 176)
 
 **Popis:** [TC-US15-07] Validace data zahájení v minulosti.
 
@@ -1412,7 +1412,7 @@ Pokrývá test casy:
 5. 🔍 **Kontrola:** Ověřeno, že termín s datem v minulosti byl odmítnut
    - Technicky: `expect(page).to_have_url(re.compile('.*/create-iteration$'))`
 
-#### `TestCourseIterations` -> `test_tc_us15_08_restriction_of_iteration_creation_for_foreign_course` (řádek 215) `[xfail(reason='Defekt aplikace / nepodporováno: V aplikaci neexistuje rozlišení vlastnictví kurzu mezi lektory a chybí autorizační kontrola', strict=True)]`
+#### `TestCourseIterations` -> `test_tc_us15_08_restriction_of_iteration_creation_for_foreign_course` (řádek 195)
 
 **Popis:** [TC-US15-08] Omezení vypsání termínu k cizímu kurzu (Autorská oprávnění lektora).
 
@@ -1486,7 +1486,7 @@ Pokrývá test casy:
 28. 🔍 **Kontrola:** Ověřen grafický náhled kurzu
    - Technicky: `expect(first_img).to_be_visible()`
 
-#### `TestCoursesCatalog` -> `test_tc_us09_02_default_image_for_course_without_thumbnail` (řádek 83) `[xfail(reason='Aplikace neobsahuje fallback na výchozí neutrální obrázek při chybějícím souboru v úložišti (storage/app/public/... 404 vede na broken image)', strict=True)]`
+#### `TestCoursesCatalog` -> `test_tc_us09_02_default_image_for_course_without_thumbnail` (řádek 79)
 
 **Popis:** [TC-US09-02] Zobrazení neutrálního výchozího obrázku u kurzu bez vlastního náhledu.
 
@@ -1511,7 +1511,7 @@ Pokrývá test casy:
 12. 🔍 **Kontrola:** Ověřeno všech {img_count} obrázků v katalogu – žádný není rozbitý (broken image)
    - Technicky: `step(f'Ověřeno všech {img_count} obrázků v katalogu – žádný není rozbitý (broken image)')`
 
-#### `TestCoursesCatalog` -> `test_tc_us09_03_navigate_to_course_detail` (řádek 103)
+#### `TestCoursesCatalog` -> `test_tc_us09_03_navigate_to_course_detail` (řádek 99)
 
 **Popis:** [TC-US09-03] Přechod na podrobný detail kurzu z karty v katalogu.
 
@@ -1526,7 +1526,7 @@ Pokrývá test casy:
 4. 🔍 **Kontrola:** Ověřeno načtení kontejneru detailu kurzu
    - Technicky: `expect(self.courses_page.course_detail).to_be_visible()`
 
-#### `TestCoursesCatalog` -> `test_tc_us09_04_anonymous_user_registration_prompt` (řádek 114)
+#### `TestCoursesCatalog` -> `test_tc_us09_04_anonymous_user_registration_prompt` (řádek 110)
 
 **Popis:** [TC-US09-04] Zobrazení výzvy k registraci pro nepřihlášeného návštěvníka.
 
@@ -1544,7 +1544,7 @@ Pokrývá test casy:
 7. 🔍 **Kontrola:** Ověřeno přesměrování na registrační formulář /register
    - Technicky: `expect(page).to_have_url(re.compile('.*/register'))`
 
-#### `TestCoursesCatalog` -> `test_tc_us09_05_absence_of_registration_prompt_for_authenticated_user` (řádek 129)
+#### `TestCoursesCatalog` -> `test_tc_us09_05_absence_of_registration_prompt_for_authenticated_user` (řádek 125)
 
 **Popis:** [TC-US09-05] Absence výzvy k registraci pro již přihlášeného uživatele.
 
@@ -1659,7 +1659,7 @@ Pokrývá test casy:
 7. 🔍 **Kontrola:** Ověřeno, že lektorovi se tlačítka 'Nezávazná registrace' nezobrazují
    - Technicky: `expect(self.courses_page.enroll_buttons.first).not_to_be_visible()`
 
-#### `TestCourseEnrollment` -> `test_tc_us12_05_successful_enrollment_without_optional_ico` (řádek 136) `[xfail(reason="Defekt aplikace: Pole IČO je v rozporu se specifikací validováno jako povinné (prázdné IČO vede na chybu 'Neplatné IČO')", strict=True)]`
+#### `TestCourseEnrollment` -> `test_tc_us12_05_successful_enrollment_without_optional_ico` (řádek 132)
 
 **Popis:** [TC-US12-05] Úspěšný zápis na kurz bez vyplnění nepovinného pole IČO.
 
@@ -1774,7 +1774,7 @@ Pokrývá test casy:
 9. 🔍 **Kontrola:** Ověřen úspěšný návrat zpět do přehledu 'Moje kurzy'
    - Technicky: `expect(page).to_have_url(self.my_courses_page.url)`
 
-#### `TestMyCourses` -> `test_tc_us13_04_prevention_of_unauthenticated_access_to_my_courses` (řádek 160) `[xfail(reason='Defekt aplikace: Nepřihlášený návštěvník při přístupu na /my-courses není přesměrován na /login ani informován o nutnosti přihlášení', strict=True)]`
+#### `TestMyCourses` -> `test_tc_us13_04_prevention_of_unauthenticated_access_to_my_courses` (řádek 156)
 
 **Popis:** [TC-US13-04] Zamezení přístupu do sekce 'Moje kurzy' pro nepřihlášeného návštěvníka.
 
@@ -1789,7 +1789,7 @@ Pokrývá test casy:
 4. 🔍 **Kontrola:** Ověřeno, že systém zamezil neautorizovanému přístupu a přesměroval návštěvníka na /login nebo /courses
    - Technicky: `expect(page).to_have_url(re.compile('.*/login|.*/courses$'))`
 
-#### `TestMyCourses` -> `test_tc_us13_05_empty_state_for_customer_without_enrollments` (řádek 172)
+#### `TestMyCourses` -> `test_tc_us13_05_empty_state_for_customer_without_enrollments` (řádek 168)
 
 **Popis:** [TC-US13-05] Zobrazení sekce 'Moje kurzy' pro zákazníka bez aktivních zápisů (Empty State).
 
@@ -1813,7 +1813,7 @@ Pokrývá test casy:
 12. 🔍 **Kontrola:** Ověřen správný stav Empty State (žádný zapsaný kurz)
    - Technicky: `step('Ověřen správný stav Empty State (žádný zapsaný kurz)')`
 
-#### `TestMyCourses` -> `test_tc_us13_06_multiple_enrolled_courses_independent_data` (řádek 199)
+#### `TestMyCourses` -> `test_tc_us13_06_multiple_enrolled_courses_independent_data` (řádek 195)
 
 **Popis:** [TC-US13-06] Zobrazení více souběžně zapsaných kurzů a nezávislost organizačních údajů.
 
@@ -1839,7 +1839,7 @@ Pokrývá test casy:
 12. 🔍 **Kontrola:** Ověřena nezávislost údajů mezi '{name_1}' ({date_from_1}) a '{name_2}' ({date_from_2})
    - Technicky: `step(f"Ověřena nezávislost údajů mezi '{name_1}' ({date_from_1}) a '{name_2}' ({date_from_2})")`
 
-#### `TestMyCourses` -> `test_tc_us13_07_restriction_of_my_courses_for_lector_rbac` (řádek 222) `[xfail(reason="Defekt aplikace (RBAC): Lektor má v navigaci zákaznický odkaz 'Moje kurzy' a sekce pro něj není omezena ani přesměrována", strict=True)]`
+#### `TestMyCourses` -> `test_tc_us13_07_restriction_of_my_courses_for_lector_rbac` (řádek 214)
 
 **Popis:** [TC-US13-07] Omezení přístupu do sekce 'Moje kurzy' pro roli Lektor (RBAC).
 
@@ -1854,7 +1854,7 @@ Pokrývá test casy:
 4. 🔍 **Kontrola:** Ověřeno, že lektor byl z /my-courses přesměrován pryč
    - Technicky: `expect(page).not_to_have_url(self.my_courses_page.url)`
 
-#### `TestMyCourses` -> `test_tc_us13_08_upcoming_courses_chronological_ordering` (řádek 239) `[xfail(reason='Defekt aplikace: Zapsané kurzy na /my-courses nejsou řazeny vzestupně chronologicky od nejbližšího data', strict=True)]`
+#### `TestMyCourses` -> `test_tc_us13_08_upcoming_courses_chronological_ordering` (řádek 227)
 
 **Popis:** [TC-US13-08] Rozlišení nadcházejících kurzů a chronologické řazení termínů.
 
@@ -1929,7 +1929,7 @@ Pokrývá test casy:
 24. 🔍 **Kontrola:** Ověřeny kompletní údaje prvního účastníka: {name}, {email}, {phone}, IČO: {ico}
    - Technicky: `step(f'Ověřeny kompletní údaje prvního účastníka: {name}, {email}, {phone}, IČO: {ico}')`
 
-#### `TestStudentsList` -> `test_tc_us16_02_placeholder_neuvedeno_for_empty_ico` (řádek 88) `[xfail(reason="Důsledek defektu US-12: Formulář přihlášky na kurz nedovolí odeslání bez IČO, v seznamu účastníků nelze ověřit hodnotu 'Neuvedeno'", strict=True)]`
+#### `TestStudentsList` -> `test_tc_us16_02_placeholder_neuvedeno_for_empty_ico` (řádek 84)
 
 **Popis:** [TC-US16-02] Zobrazení zástupné hodnoty 'Neuvedeno' při nevyplněném IČO studenta.
 
@@ -1947,7 +1947,7 @@ Pokrývá test casy:
 7. 🔍 **Kontrola:** Ověřena přítomnost zástupného textu 'Neuvedeno' u účastníka bez IČO
    - Technicky: `step("Ověřena přítomnost zástupného textu 'Neuvedeno' u účastníka bez IČO")`
 
-#### `TestStudentsList` -> `test_tc_us16_03_prevention_of_participants_access_for_customer_and_guest_privacy` (řádek 102)
+#### `TestStudentsList` -> `test_tc_us16_03_prevention_of_participants_access_for_customer_and_guest_privacy` (řádek 98)
 
 **Popis:** [TC-US16-03] Zamezení přístupu k seznamu účastníků pro běžného zákazníka a hosta (Ochrana soukromí).
 
@@ -1970,7 +1970,7 @@ Pokrývá test casy:
 11. 🔍 **Kontrola:** Ověřeno, že nepřihlášený host nemá přístup k tabulce účastníků
    - Technicky: `expect(self.students_page.heading).not_to_be_visible()`
 
-#### `TestStudentsList` -> `test_tc_us16_04_empty_state_for_iteration_without_students` (řádek 130) `[xfail(reason='Defekt aplikace: Aplikace postrádá informativní empty state hlášení při 0 přihlášených studentech a zobrazuje pouze prázdný tbody', strict=True)]`
+#### `TestStudentsList` -> `test_tc_us16_04_empty_state_for_iteration_without_students` (řádek 122)
 
 **Popis:** [TC-US16-04] Zobrazení seznamu pro běh kurzu bez dosud přihlášených studentů (Empty State).
 
@@ -2048,7 +2048,7 @@ Pokrývá test casy:
 12. 🔍 **Kontrola:** Ověřeno úspěšné přesměrování z katalogu kurzů na /home
    - Technicky: `expect(self.home_page.welcome_section).to_be_visible()`
 
-#### `TestHomeDashboard` -> `test_tc_us17_03_prevention_of_unauthenticated_access_to_dashboard` (řádek 98) `[xfail(reason='Defekt aplikace: Nepřihlášený návštěvník při vstupu na /home není přesměrován na /login ani /courses, obsah katalogu se vykreslí přímo na URL /home', strict=True)]`
+#### `TestHomeDashboard` -> `test_tc_us17_03_prevention_of_unauthenticated_access_to_dashboard` (řádek 94)
 
 **Popis:** [TC-US17-03] Zamezení přístupu na domovskou nástěnku pro nepřihlášeného návštěvníka.
 
@@ -2062,7 +2062,7 @@ Pokrývá test casy:
 3. 🔍 **Kontrola:** Ověřeno přesměrování nepřihlášeného návštěvníka na přihlášení nebo katalog
    - Technicky: `expect(page).to_have_url(re.compile('.*/login|.*/courses$'))`
 
-#### `TestHomeDashboard` -> `test_tc_us17_04_welcome_message_with_czech_diacritics` (řádek 111)
+#### `TestHomeDashboard` -> `test_tc_us17_04_welcome_message_with_czech_diacritics` (řádek 107)
 
 **Popis:** [TC-US17-04] Zobrazení uvítací zprávy pro uživatele s českou diakritikou ve jméně.
 
@@ -2170,7 +2170,7 @@ Pokrývá test casy:
 14. 🔍 **Kontrola:** Ověřena funkčnost a dostupnost endpointu pro '{name}' (HTTP 200 OK)
    - Technicky: `step(f"Ověřena funkčnost a dostupnost endpointu pro '{name}' (HTTP 200 OK)")`
 
-#### `TestPortalLinktree` -> `test_tc_us01_04_handling_non_existent_subpage` (řádek 105) `[xfail(reason='Defekt aplikace: Aplikace nemá implementovanou chybovou stránku 404 pro neznámé routy; vykreslí prázdnou bílou stránku se stavovým kódem 200', strict=True)]`
+#### `TestPortalLinktree` -> `test_tc_us01_04_handling_non_existent_subpage` (řádek 101)
 
 **Popis:** [TC-US01-04] Zpracování neexistující podstránky z rozcestníku.
 
@@ -2191,7 +2191,7 @@ Pokrývá test casy:
 8. 🔍 **Kontrola:** Ověřena možnost návratu z chybové stránky zpět na rozcestník
    - Technicky: `expect(page).to_have_url(f'{self.linktree_page.base_url}/')`
 
-#### `TestPortalLinktree` -> `test_tc_us01_05_responsive_mobile_viewport` (řádek 122)
+#### `TestPortalLinktree` -> `test_tc_us01_05_responsive_mobile_viewport` (řádek 118)
 
 **Popis:** [TC-US01-05] Responzivní zobrazení a čitelnost rozcestníku na mobilním zařízení.
 
@@ -2214,7 +2214,7 @@ Pokrývá test casy:
 10. 🔍 **Kontrola:** Ověřena funkčnost tlačítka 'Demo-login' a přechod do katalogu na mobilním viewportu
    - Technicky: `expect(page).to_have_url(f'{self.linktree_page.base_url}/courses')`
 
-#### `TestPortalLinktree` -> `test_tc_us01_06_keyboard_accessibility_and_navigation` (řádek 140)
+#### `TestPortalLinktree` -> `test_tc_us01_06_keyboard_accessibility_and_navigation` (řádek 136)
 
 **Popis:** [TC-US01-06] Přístupnost a navigace rozcestníku pomocí klávesnice.
 
@@ -2291,7 +2291,7 @@ Pokrývá test casy:
 20. 🔍 **Kontrola:** Ověřena perzistence aktualizovaných údajů po znovunačtení profilu
    - Technicky: `expect(self.profile_page.ico_input).to_have_value(valid_ico)`
 
-#### `TestUserProfile` -> `test_tc_us18_02_mandatory_fields_and_email_format_validation` (řádek 70) `[xfail(reason='Defekt aplikace: Chybí klientská validace povinného pole Jméno; aplikace při prázdném jménu chybně přesměruje na /home i přes 422 z backendu', strict=True)]`
+#### `TestUserProfile` -> `test_tc_us18_02_mandatory_fields_and_email_format_validation` (řádek 66)
 
 **Popis:** [TC-US18-02] Validace povinných polí jména a e-mailu a kontrola formátu e-mailu.
 
@@ -2315,7 +2315,7 @@ Pokrývá test casy:
 12. 🔍 **Kontrola:** Ověřeno zamezení uložení formuláře s prázdným jménem a zobrazení chybové hlášky
    - Technicky: `expect(self.profile_page.name_error).to_be_visible()`
 
-#### `TestUserProfile` -> `test_tc_us18_03_duplicate_email_collision` (řádek 98) `[xfail(reason='Defekt aplikace: Při pokusu o uložení obsazeného e-mailu jiného uživatele frontend chybně přesměruje na /home místo zobrazení chybové hlášky na /profile', strict=True)]`
+#### `TestUserProfile` -> `test_tc_us18_03_duplicate_email_collision` (řádek 90)
 
 **Popis:** [TC-US18-03] Zamezení změny e-mailu na adresu již obsazenou jiným uživatelem.
 
@@ -2330,7 +2330,7 @@ Pokrývá test casy:
 5. 🔍 **Kontrola:** Ověřeno odmítnutí duplicitního e-mailu a zobrazení validační hlášky
    - Technicky: `expect(self.profile_page.email_collision_error).to_be_visible()`
 
-#### `TestUserProfile` -> `test_tc_us18_04_invalid_ico_validation` (řádek 110)
+#### `TestUserProfile` -> `test_tc_us18_04_invalid_ico_validation` (řádek 102)
 
 **Popis:** [TC-US18-04] Validace formální platnosti IČO pomocí kontrolního součtu na profilu.
 
@@ -2347,7 +2347,7 @@ Pokrývá test casy:
 6. 🔍 **Kontrola:** Ověřena validační hláška 'Neplatné IČO'
    - Technicky: `expect(self.profile_page.ico_error).to_have_text(self.profile_page.ICO_ERROR_TEXT)`
 
-#### `TestUserProfile` -> `test_tc_us18_05_invalid_phone_validation` (řádek 125)
+#### `TestUserProfile` -> `test_tc_us18_05_invalid_phone_validation` (řádek 117)
 
 **Popis:** [TC-US18-05] Validace formátu telefonního čísla na profilu.
 
@@ -2364,7 +2364,7 @@ Pokrývá test casy:
 6. 🔍 **Kontrola:** Ověřena validační hláška 'Neplatné telefonní číslo'
    - Technicky: `expect(self.profile_page.phone_error).to_have_text(self.profile_page.PHONE_ERROR_TEXT)`
 
-#### `TestUserProfile` -> `test_tc_us18_06_clear_optional_ico_and_phone` (řádek 144) `[xfail(reason='Defekt aplikace: Klientská validace IČO a telefonu nepovoluje prázdné hodnoty a brání smazání nepovinných polí (AC-3)', strict=True)]`
+#### `TestUserProfile` -> `test_tc_us18_06_clear_optional_ico_and_phone` (řádek 132)
 
 **Popis:** [TC-US18-06] Úspěšné uložení profilu s vymazáním nepovinných údajů (IČO a telefon).
 
@@ -2423,7 +2423,7 @@ Pokrývá test casy:
 12. 🔍 **Kontrola:** Ověřena přítomnost platné XSRF-TOKEN cookie na /register
    - Technicky: `step('Ověřena přítomnost platné XSRF-TOKEN cookie na /register')`
 
-#### `TestCsrfAndSessionIntegrity` -> `test_tc_us20_02_rejection_of_request_with_missing_or_invalid_csrf_token` (řádek 51) `[xfail(reason='Bezpečnostní defekt aplikace: Server neověřuje platnost CSRF tokenu a akceptuje POST požadavky s neplatným či chybějícím tokenem (vrací HTTP 200 namísto 419/403)', strict=True)]`
+#### `TestCsrfAndSessionIntegrity` -> `test_tc_us20_02_rejection_of_request_with_missing_or_invalid_csrf_token` (řádek 47)
 
 **Popis:** [TC-US20-02] Odmítnutí formulářového požadavku s chybějícím nebo neplatným CSRF tokenem.
 
@@ -2438,7 +2438,7 @@ Pokrývá test casy:
 4. 🔍 **Kontrola:** Ověřeno bezpečné zamítnutí požadavku s neplatným CSRF tokenem
    - Technicky: `step('Ověřeno bezpečné zamítnutí požadavku s neplatným CSRF tokenem')`
 
-#### `TestCsrfAndSessionIntegrity` -> `test_tc_us20_03_session_regeneration_on_login_and_logout` (řádek 73)
+#### `TestCsrfAndSessionIntegrity` -> `test_tc_us20_03_session_regeneration_on_login_and_logout` (řádek 69)
 
 **Popis:** [TC-US20-03] Regenerace identifikátoru sezení při přihlášení a odhlášení (Session Fixation ochrana).
 
@@ -2513,7 +2513,7 @@ Pokrývá test casy:
 14. 🔍 **Kontrola:** Ověřen přístup na /login a /register
    - Technicky: `expect(self.register_page.register_button).to_be_visible()`
 
-#### `TestRoleBasedAccessControl` -> `test_tc_us19_02_prevention_of_unauthenticated_access_to_private_routes` (řádek 89) `[xfail(reason='Defekt aplikace (RBAC): Nepřihlášený uživatel není při přístupu na chráněné URL přesměrován na /courses', strict=True)]`
+#### `TestRoleBasedAccessControl` -> `test_tc_us19_02_prevention_of_unauthenticated_access_to_private_routes` (řádek 85)
 
 **Popis:** [TC-US19-02] Zamezení přístupu a automatické přesměrování neautentizovaného uživatele na katalog kurzů.
 
@@ -2532,7 +2532,7 @@ Pokrývá test casy:
 7. 🔍 **Kontrola:** Ověřeno přesměrování z /courses/create na /courses
    - Technicky: `expect(page).to_have_url(self.courses_page.url)`
 
-#### `TestRoleBasedAccessControl` -> `test_tc_us19_03_lector_tools_accessibility_for_lector_role` (řádek 107)
+#### `TestRoleBasedAccessControl` -> `test_tc_us19_03_lector_tools_accessibility_for_lector_role` (řádek 103)
 
 **Popis:** [TC-US19-03] Zpřístupnění lektorských akcí výhradně pro uživatele v roli Lektor.
 
@@ -2555,7 +2555,7 @@ Pokrývá test casy:
 11. 🔍 **Kontrola:** Ověřen přístup lektora k seznamu účastníků běhu kurzu
    - Technicky: `expect(self.students_page.heading).to_be_visible()`
 
-#### `TestRoleBasedAccessControl` -> `test_tc_us19_04_prevention_of_customer_access_to_lector_operations_ui` (řádek 135) `[xfail(reason='Defekt aplikace (RBAC): Zákazník má přímý přístup k lektorským formulářům /courses/create a /create-iteration', strict=True)]`
+#### `TestRoleBasedAccessControl` -> `test_tc_us19_04_prevention_of_customer_access_to_lector_operations_ui` (řádek 127)
 
 **Popis:** [TC-US19-04] Zamezení přístupu běžného zákazníka k lektorským operacím v UI.
 
@@ -2581,7 +2581,7 @@ Pokrývá test casy:
 12. 🔍 **Kontrola:** Ověřeno odmítnutí přístupu na /courses/1/participants pro zákazníka
    - Technicky: `expect(self.students_page.participants_table).not_to_be_visible()`
 
-#### `TestRoleBasedAccessControl` -> `test_tc_us19_05_restriction_of_enrollment_for_lector_role` (řádek 169) `[xfail(reason='Defekt aplikace (RBAC): Lektor má přímý přístup na registrační formulář /courses/:id/register', strict=True)]`
+#### `TestRoleBasedAccessControl` -> `test_tc_us19_05_restriction_of_enrollment_for_lector_role` (řádek 157)
 
 **Popis:** [TC-US19-05] Zamezení zápisu na běhy kurzů pro uživatele v roli Lektor (UI i API úroveň).
 
@@ -2598,7 +2598,7 @@ Pokrývá test casy:
 6. 🔍 **Kontrola:** Ověřeno, že přímý přístup na /courses/1/register byl lektorovi odmítnut
    - Technicky: `expect(self.enroll_page.heading).not_to_be_visible()`
 
-#### `TestRoleBasedAccessControl` -> `test_tc_us19_06_unavailability_of_maintenance_interfaces` (řádek 189) `[xfail(reason='Defekt aplikace: Servisní trasy (např. /artisan, /system-cache, /_ignition) vracejí HTTP 200 místo 404/403 a /migrate vrací HTTP 500', strict=True)]`
+#### `TestRoleBasedAccessControl` -> `test_tc_us19_06_unavailability_of_maintenance_interfaces` (řádek 173)
 
 **Popis:** [TC-US19-06] Nedostupnost servisních a údržbových rozhraní pro neautorizované návštěvníky.
 
@@ -2616,7 +2616,7 @@ Pokrývá test casy:
 7. 🔍 **Kontrola:** Ověřeno, že servisní trasy vrací 403 Forbidden nebo 404 Not Found
    - Technicky: `step('Ověřeno, že servisní trasy vrací 403 Forbidden nebo 404 Not Found')`
 
-#### `TestRoleBasedAccessControl` -> `test_tc_us19_07_role_switching_and_immediate_permission_update` (řádek 208)
+#### `TestRoleBasedAccessControl` -> `test_tc_us19_07_role_switching_and_immediate_permission_update` (řádek 192)
 
 **Popis:** [TC-US19-07] Přepnutí rolí a okamžitá aktualizace autorizačních oprávnění v sezení.
 
@@ -2641,7 +2641,7 @@ Pokrývá test casy:
 12. 🔍 **Kontrola:** Ověřeno správné vyčištění oprávnění lektora při opětovném přihlášení zákazníka
    - Technicky: `expect(self.courses_page.add_course_button).not_to_be_visible()`
 
-#### `TestRoleBasedAccessControl` -> `test_tc_us19_08_prevention_of_unauthorized_data_manipulation_via_api` (řádek 240) `[xfail(reason='Defekt aplikace: Backend API postrádá serverovou autorizaci a umožní vytvoření kurzu i bez lektorské role', strict=True)]`
+#### `TestRoleBasedAccessControl` -> `test_tc_us19_08_prevention_of_unauthorized_data_manipulation_via_api` (řádek 220)
 
 **Popis:** [TC-US19-08] Zamezení neoprávněné manipulace s daty přes přímé API / POST požadavky.
 
@@ -2656,7 +2656,7 @@ Pokrývá test casy:
 4. 🔍 **Kontrola:** Ověřeno odmítnutí neoprávněného API požadavku zákazníka na vytvoření kurzu
    - Technicky: `step('Ověřeno odmítnutí neoprávněného API požadavku zákazníka na vytvoření kurzu')`
 
-#### `TestRoleBasedAccessControl` -> `test_tc_us19_09_protection_against_horizontal_privilege_escalation_idor` (řádek 262)
+#### `TestRoleBasedAccessControl` -> `test_tc_us19_09_protection_against_horizontal_privilege_escalation_idor` (řádek 242)
 
 **Popis:** [TC-US19-09] Ochrana proti horizontální eskalaci práv (IDOR) mezi lektory.
 

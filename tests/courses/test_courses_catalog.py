@@ -76,10 +76,6 @@ class TestCoursesCatalog:
         expect(first_img).to_be_visible()
         step("Ověřen grafický náhled kurzu")
 
-    @pytest.mark.xfail(
-        reason="Aplikace neobsahuje fallback na výchozí neutrální obrázek při chybějícím souboru v úložišti (storage/app/public/... 404 vede na broken image)",
-        strict=True,
-    )
     def test_tc_us09_02_default_image_for_course_without_thumbnail(self, page: Page):
         """[TC-US09-02] Zobrazení neutrálního výchozího obrázku u kurzu bez vlastního náhledu."""
         self.courses_page.navigate()

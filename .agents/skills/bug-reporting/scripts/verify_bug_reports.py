@@ -103,14 +103,6 @@ def validate_bug_reporting_dod() -> tuple[bool, list[str]]:
     if missing_tests:
         errors.append(f"Následující padající testy nemají odpovídající bug report: {', '.join(sorted(missing_tests))}")
 
-    # Kontrola pokrytí očekávaných selhání (pokud jsou evidována v test_run_data)
-    xfailed_tests = run_data.get("xfailed_tests", [])
-    if xfailed_tests:
-        xfailed_test_names = {t["name"] for t in xfailed_tests}
-        missing_xfails = xfailed_test_names - reported_test_names
-        if missing_xfails:
-            errors.append(f"Následující očekávaně selhané testy (XFAIL) nemají odpovídající bug report: {', '.join(sorted(missing_xfails))}")
-
     # 5. Kontrola povinných polí u každého bug reportu
     for idx, bug in enumerate(bug_reports, 1):
         bug_id = bug.get("id", f"Report #{idx}")

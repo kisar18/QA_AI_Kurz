@@ -79,10 +79,6 @@ class TestDemoLogin:
         expect(self.login_page.logout_button).to_be_visible()
         step("Ověřeno úspěšné přihlášení s normalizovaným e-mailem (velká písmena + okrajové mezery)")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Po neúspěšném pokusu o přihlášení nedochází k bezpečnostnímu vymazání pole hesla",
-        strict=True,
-    )
     def test_tc_us03_04_unified_error_message_and_password_clearing(
         self, page: Page, registered_user: dict
     ):
@@ -151,10 +147,6 @@ class TestDemoLogin:
         expect(page).to_have_url(f"{self.login_page.base_url}/forgot-password")
         step("Ověřen odkaz pro obnovu hesla a funkční přesměrování na /forgot-password")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Přihlášený uživatel není automaticky přesměrován z /login zpět do aplikace; aplikace umožní opětovné zobrazení formuláře přihlášení",
-        strict=True,
-    )
     def test_tc_us03_07_authenticated_user_access_to_login_page_redirects(
         self, page: Page, registered_user: dict
     ):

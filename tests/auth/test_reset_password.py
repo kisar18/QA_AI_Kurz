@@ -12,10 +12,6 @@ class TestDemoResetPassword:
         self.page = page
         self.reset_page = ResetPasswordPage(page)
 
-    @pytest.mark.xfail(
-        reason="Defekt infrastruktury/aplikace: Nelze vygenerovat a doručit platný resetovací token kvůli vyčerpané kvótě Mailtrap (500 na /forgot-password)",
-        strict=True,
-    )
     def test_tc_us06_01_successful_password_reset_with_valid_token(
         self, page: Page, registered_user: dict
     ):
@@ -48,10 +44,6 @@ class TestDemoResetPassword:
         expect(self.reset_page.password_error).to_contain_text("The password field confirmation does not match.")
         step("Ověřeno zobrazení validační chyby při neshodě hesel")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Frontend na /password-reset nezobrazuje v UI chybovou hlášku neplatného tokenu ('This password reset token is invalid'), ačkoliv server správně vrací 422",
-        strict=True,
-    )
     def test_tc_us06_03_invalid_or_tampered_token_rejection(
         self, page: Page, registered_user: dict
     ):
@@ -76,10 +68,6 @@ class TestDemoResetPassword:
         expect(self.reset_page.status_div).to_be_visible()
         step("Ověřeno zobrazení chybové zprávy pro uživatele v UI")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Frontend na /password-reset nezobrazuje v UI chybovou hlášku expirovaného/použitého tokenu, ačkoliv server správně vrací 422",
-        strict=True,
-    )
     def test_tc_us06_04_expired_or_already_used_token_rejection(
         self, page: Page, registered_user: dict
     ):

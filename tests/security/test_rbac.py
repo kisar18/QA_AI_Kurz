@@ -82,10 +82,6 @@ class TestRoleBasedAccessControl:
         expect(self.register_page.register_button).to_be_visible()
         step("Ověřen přístup na /login a /register")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace (RBAC): Nepřihlášený uživatel není při přístupu na chráněné URL přesměrován na /courses",
-        strict=True,
-    )
     def test_tc_us19_02_prevention_of_unauthenticated_access_to_private_routes(self, page: Page):
         """[TC-US19-02] Zamezení přístupu a automatické přesměrování neautentizovaného uživatele na katalog kurzů."""
         # Pokus o přístup na /profile
@@ -128,10 +124,6 @@ class TestRoleBasedAccessControl:
         expect(self.students_page.heading).to_be_visible()
         step("Ověřen přístup lektora k seznamu účastníků běhu kurzu")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace (RBAC): Zákazník má přímý přístup k lektorským formulářům /courses/create a /create-iteration",
-        strict=True,
-    )
     def test_tc_us19_04_prevention_of_customer_access_to_lector_operations_ui(
         self, page: Page, registered_user: dict
     ):
@@ -162,10 +154,6 @@ class TestRoleBasedAccessControl:
         expect(self.students_page.participants_table).not_to_be_visible()
         step("Ověřeno odmítnutí přístupu na /courses/1/participants pro zákazníka")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace (RBAC): Lektor má přímý přístup na registrační formulář /courses/:id/register",
-        strict=True,
-    )
     def test_tc_us19_05_restriction_of_enrollment_for_lector_role(self, page: Page, lector_user: dict):
         """[TC-US19-05] Zamezení zápisu na běhy kurzů pro uživatele v roli Lektor (UI i API úroveň)."""
         self._login(page, lector_user)
@@ -182,10 +170,6 @@ class TestRoleBasedAccessControl:
         expect(self.enroll_page.heading).not_to_be_visible()
         step("Ověřeno, že přímý přístup na /courses/1/register byl lektorovi odmítnut")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Servisní trasy (např. /artisan, /system-cache, /_ignition) vracejí HTTP 200 místo 404/403 a /migrate vrací HTTP 500",
-        strict=True,
-    )
     def test_tc_us19_06_unavailability_of_maintenance_interfaces(self):
         """[TC-US19-06] Nedostupnost servisních a údržbových rozhraní pro neautorizované návštěvníky."""
         service_routes = ["/artisan", "/migrate", "/system-cache", "/_ignition", "/telescope"]
@@ -233,10 +217,6 @@ class TestRoleBasedAccessControl:
         expect(self.courses_page.add_course_button).not_to_be_visible()
         step("Ověřeno správné vyčištění oprávnění lektora při opětovném přihlášení zákazníka")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Backend API postrádá serverovou autorizaci a umožní vytvoření kurzu i bez lektorské role",
-        strict=True,
-    )
     def test_tc_us19_08_prevention_of_unauthorized_data_manipulation_via_api(
         self, page: Page, registered_user: dict
     ):

@@ -63,10 +63,6 @@ class TestUserProfile:
         expect(self.profile_page.ico_input).to_have_value(valid_ico)
         step("Ověřena perzistence aktualizovaných údajů po znovunačtení profilu")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Chybí klientská validace povinného pole Jméno; aplikace při prázdném jménu chybně přesměruje na /home i přes 422 z backendu",
-        strict=True,
-    )
     def test_tc_us18_02_mandatory_fields_and_email_format_validation(self, page: Page, registered_user: dict):
         """[TC-US18-02] Validace povinných polí jména a e-mailu a kontrola formátu e-mailu."""
         self._login(page, registered_user)
@@ -91,10 +87,6 @@ class TestUserProfile:
         expect(self.profile_page.name_error).to_be_visible()
         step("Ověřeno zamezení uložení formuláře s prázdným jménem a zobrazení chybové hlášky")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Při pokusu o uložení obsazeného e-mailu jiného uživatele frontend chybně přesměruje na /home místo zobrazení chybové hlášky na /profile",
-        strict=True,
-    )
     def test_tc_us18_03_duplicate_email_collision(self, page: Page, registered_user: dict, lector_user: dict):
         """[TC-US18-03] Zamezení změny e-mailu na adresu již obsazenou jiným uživatelem."""
         self._login(page, registered_user)
@@ -137,10 +129,6 @@ class TestUserProfile:
         expect(self.profile_page.phone_error).to_have_text(self.profile_page.PHONE_ERROR_TEXT)
         step("Ověřena validační hláška 'Neplatné telefonní číslo'")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Klientská validace IČO a telefonu nepovoluje prázdné hodnoty a brání smazání nepovinných polí (AC-3)",
-        strict=True,
-    )
     def test_tc_us18_06_clear_optional_ico_and_phone(self, page: Page, registered_user: dict):
         """[TC-US18-06] Úspěšné uložení profilu s vymazáním nepovinných údajů (IČO a telefon)."""
         self._login(page, registered_user)

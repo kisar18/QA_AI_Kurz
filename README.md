@@ -9,7 +9,7 @@ Projekt obsahuje kompletní sadu automatizovaných **E2E testů** pro webovou ap
 - **Pokryté User Stories:** **20 / 20 (100 %)**
 - **Počet automatizovaných testů:** **127 testů** ve **23 testovacích souborech**
 - **Počet ověřovaných kontrol (assertions):** **626 kontrol**
-- **Výsledek celkového běhu pytestu:** `90 passed, 37 xfailed in ~8 minut (Exit code 0)`
+- **Evidence selhání:** Všechna selhání (včetně známých defektů aplikace) se reportují jednotně jako **FAILED** (červeně) bez dělení na `xfail` a `fail`.
 - **Kvalita lokátorů:** **0 chyb (Zero Inline Locators)** – v `tests/` se nenachází jediný inline lokátor (`.locator()`, `.get_by_*()`), vše je zapouzdřeno v Page Objectech.
 - **Auto-retry aserce:** Výhradně web-first `expect(...)`, v celém projektu je 0 výskytů `time.sleep()`.
 
@@ -174,9 +174,9 @@ python .agents/skills/tc-to-automated-tests/scripts/verify_automated_tests.py --
 
 ---
 
-## 🛡️ Zpracování defektů aplikace (`@pytest.mark.xfail`)
+## 🛡️ Zpracování defektů aplikace (jednotné `FAILED`)
 
-V souladu s pravidly projektu **nikdy nebyly oslabovány aserce ani odstraňovány kontroly**, aby testy uměle zezelenaly. Pokud chování aplikace odporuje specifikaci nebo obsahuje bezpečnostní slabinu, je test označen dekorátorem `@pytest.mark.xfail(reason=..., strict=False)`.
+V souladu s pravidly projektu **nikdy nebyly oslabovány aserce ani odstraňovány kontroly**, aby testy uměle zezelenaly. Pokud chování aplikace odporuje specifikaci nebo obsahuje bezpečnostní slabinu, test padá standardně jako **FAILED** (červeně) bez použití `@pytest.mark.xfail`, a to v pytestu, v `reports/report.html` i v přehledu chyb `docs/bug_overview.html`.
 
 Všechny tyto případy jsou transparentně zdokumentovány, např.:
 - **US-01 / US-10:** Neznámá URL nevrací HTTP 404, ale prázdný kontejner se stavovým kódem 200.

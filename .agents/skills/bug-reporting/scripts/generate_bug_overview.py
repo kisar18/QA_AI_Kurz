@@ -43,7 +43,6 @@ def generate_html(output_file: Path = HTML_OUTPUT_FILE) -> int:
     total = run_data.get("total", 0)
     passed = run_data.get("passed", 0)
     failed = run_data.get("failed", 0)
-    skipped = run_data.get("skipped", 0)
     total_defects = len(bug_reports)
     run_date = env.get("run_date", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
 
@@ -57,17 +56,11 @@ def generate_html(output_file: Path = HTML_OUTPUT_FILE) -> int:
         expected = html.escape(str(bug.get("expected_result", "")))
         actual = html.escape(str(bug.get("actual_result", "")))
         environment_str = html.escape(str(bug.get("environment", "")))
-        status = str(bug.get("status", "FAILED")).upper()
         evidence = str(bug.get("evidence", "")).replace("\\", "/")
 
-        is_xfail = (status == "XFAIL")
-        status_data = "xfail" if is_xfail else "failed"
-        badge_cls = "badge-xfail" if is_xfail else "badge-bug"
-        status_badge = (
-            '<span class="badge badge-type badge-type-xfail">⚠️ Očekávané selhání (XFAIL)</span>'
-            if is_xfail
-            else '<span class="badge badge-type badge-type-failed">🔴 Selhání testu</span>'
-        )
+        status_data = "failed"
+        badge_cls = "badge-bug"
+        status_badge = '<span class="badge badge-type badge-type-failed">🔴 Selhání testu</span>'
 
         # Kroky k reprodukci
         steps_raw = bug.get("steps_to_reproduce", [])
@@ -275,7 +268,6 @@ def generate_html(output_file: Path = HTML_OUTPUT_FILE) -> int:
         
         .kpi-card.failed {{ background: var(--danger-bg); border: 1px solid var(--danger-border); }}
         .kpi-card.passed {{ background: var(--success-bg); border: 1px solid var(--success-border); }}
-        .kpi-card.xfail {{ background: #fffbeb; border: 1px solid #fde68a; }}
         .kpi-card.total-bugs {{ background: #eff6ff; border: 1px solid #bfdbfe; }}
         
         .kpi-value {{
@@ -285,7 +277,6 @@ def generate_html(output_file: Path = HTML_OUTPUT_FILE) -> int:
         }}
         .kpi-card.failed .kpi-value {{ color: var(--danger-text); }}
         .kpi-card.passed .kpi-value {{ color: var(--success-text); }}
-        .kpi-card.xfail .kpi-value {{ color: #b45309; }}
         .kpi-card.total-bugs .kpi-value {{ color: #1d4ed8; }}
         
         .kpi-label {{
@@ -333,11 +324,6 @@ def generate_html(output_file: Path = HTML_OUTPUT_FILE) -> int:
             color: #ffffff;
         }}
         
-        .badge-xfail {{
-            background: #d97706;
-            color: #ffffff;
-        }}
-        
         .badge-type {{
             font-size: 0.75rem;
             font-weight: 600;
@@ -349,16 +335,6 @@ def generate_html(output_file: Path = HTML_OUTPUT_FILE) -> int:
             background: #fee2e2;
             color: #991b1b;
             border: 1px solid #fca5a5;
-        }}
-        
-        .badge-type-xfail {{
-            background: #fef3c7;
-            color: #92400e;
-            border: 1px solid #fcd34d;
-        }}
-        
-        .bug-card-xfail {{
-            border-left: 4px solid #f59e0b;
         }}
         
         .bug-card-failed {{
@@ -656,22 +632,12 @@ def generate_html(output_file: Path = HTML_OUTPUT_FILE) -> int:
                     <span class="kpi-value">{failed}</span>
                     <span class="kpi-label">Selhání testů (Failed)</span>
                 </div>
-                <div class="kpi-card xfail">
-                    <span class="kpi-value">{skipped}</span>
-                    <span class="kpi-label">Očekávaná selhání (XFail)</span>
-                </div>
                 <div class="kpi-card total-bugs">
                     <span class="kpi-value">{total_defects}</span>
                     <span class="kpi-label">Celkem defektů</span>
                 </div>
             </div>
         </header>
-        
-        <div class="filter-bar">
-            <button class="filter-btn active" onclick="filterBugs('all', this)">Všechny defekty ({total_defects})</button>
-            <button class="filter-btn" onclick="filterBugs('failed', this)">🔴 Pouze selhání testů ({failed})</button>
-            <button class="filter-btn" onclick="filterBugs('xfail', this)">⚠️ Pouze očekávaná selhání / XFAIL ({skipped})</button>
-        </div>
         
         <main class="bug-list">
             {cards_content}
@@ -681,22 +647,6 @@ def generate_html(output_file: Path = HTML_OUTPUT_FILE) -> int:
     <!-- Strojově čitelná metadata pro Stop hook a validační nástroje -->
     <script type="application/json" id="bug-reports-metadata">
 {metadata_json}
-    </script>
-
-    <script>
-        function filterBugs(type, btn) {{
-            document.querySelectorAll('.filter-btn').forEach(function(b) {{
-                b.classList.remove('active');
-            }});
-            btn.classList.add('active');
-            document.querySelectorAll('.bug-card').forEach(function(card) {{
-                if (type === 'all' || card.getAttribute('data-status') === type) {{
-                    card.style.display = 'block';
-                }} else {{
-                    card.style.display = 'none';
-                }}
-            }});
-        }}
     </script>
 </body>
 </html>

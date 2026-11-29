@@ -98,10 +98,6 @@ class TestPortalLinktree:
             assert res.status == 200, f"Odkaz na {name} ({full_url}) vrátil chybový status {res.status}"
             step(f"Ověřena funkčnost a dostupnost endpointu pro '{name}' (HTTP 200 OK)")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Aplikace nemá implementovanou chybovou stránku 404 pro neznámé routy; vykreslí prázdnou bílou stránku se stavovým kódem 200",
-        strict=True,
-    )
     def test_tc_us01_04_handling_non_existent_subpage(self, page: Page):
         """[TC-US01-04] Zpracování neexistující podstránky z rozcestníku."""
         non_existent_url = f"{self.linktree_page.base_url}/neexistujici-nastroj-12345"

@@ -153,10 +153,6 @@ class TestMyCourses:
         expect(page).to_have_url(self.my_courses_page.url)
         step("Ověřen úspěšný návrat zpět do přehledu 'Moje kurzy'")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Nepřihlášený návštěvník při přístupu na /my-courses není přesměrován na /login ani informován o nutnosti přihlášení",
-        strict=True,
-    )
     def test_tc_us13_04_prevention_of_unauthenticated_access_to_my_courses(self, page: Page):
         """[TC-US13-04] Zamezení přístupu do sekce 'Moje kurzy' pro nepřihlášeného návštěvníka."""
         # 1. Kontrola navigace nepřihlášeného uživatele na veřejné stránce
@@ -215,10 +211,6 @@ class TestMyCourses:
         assert date_from_1 != date_from_2, f"Kurzy by měly mít nezávislá data zahájení: '{date_from_1}' vs '{date_from_2}'"
         step(f"Ověřena nezávislost údajů mezi '{name_1}' ({date_from_1}) a '{name_2}' ({date_from_2})")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace (RBAC): Lektor má v navigaci zákaznický odkaz 'Moje kurzy' a sekce pro něj není omezena ani přesměrována",
-        strict=True,
-    )
     def test_tc_us13_07_restriction_of_my_courses_for_lector_rbac(self, page: Page):
         """[TC-US13-07] Omezení přístupu do sekce 'Moje kurzy' pro roli Lektor (RBAC)."""
         self._login_as_lector(page)
@@ -232,10 +224,6 @@ class TestMyCourses:
         expect(page).not_to_have_url(self.my_courses_page.url)
         step("Ověřeno, že lektor byl z /my-courses přesměrován pryč")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Zapsané kurzy na /my-courses nejsou řazeny vzestupně chronologicky od nejbližšího data",
-        strict=True,
-    )
     def test_tc_us13_08_upcoming_courses_chronological_ordering(self, page: Page):
         """[TC-US13-08] Rozlišení nadcházejících kurzů a chronologické řazení termínů."""
         self._login_as_predefined_student(page)

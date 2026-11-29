@@ -20,10 +20,6 @@ class TestDemoEmailVerification:
             self.login_page.login(user["email"], user["password"])
         expect(page).to_have_url(f"{self.login_page.base_url}/courses", timeout=15000)
 
-    @pytest.mark.xfail(
-        reason="Defekt infrastruktury/aplikace: Nelze vygenerovat a doručit platný podepsaný odkaz kvůli vyčerpané kvótě Mailtrap na backendu (500)",
-        strict=True,
-    )
     def test_tc_us07_01_successful_email_verification_with_valid_link(
         self, page: Page, registered_user: dict
     ):
@@ -65,10 +61,6 @@ class TestDemoEmailVerification:
         expect(self.verify_page.invalid_signature_text).to_be_visible()
         step("Ověřeno odmítnutí požadavku serverem se stavem 403 Forbidden a zobrazení INVALID SIGNATURE")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Backend testovani.kitner.cz selhává při odesílání ověřovacího e-mailu kvůli vyčerpané kvótě Mailtrap (500 TransportException)",
-        strict=True,
-    )
     def test_tc_us07_03_resend_verification_link_request(
         self, page: Page, registered_user: dict
     ):

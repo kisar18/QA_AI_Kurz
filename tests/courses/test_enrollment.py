@@ -129,10 +129,6 @@ class TestCourseEnrollment:
         expect(self.courses_page.enroll_buttons.first).not_to_be_visible()
         step("Ověřeno, že lektorovi se tlačítka 'Nezávazná registrace' nezobrazují")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Pole IČO je v rozporu se specifikací validováno jako povinné (prázdné IČO vede na chybu 'Neplatné IČO')",
-        strict=True,
-    )
     def test_tc_us12_05_successful_enrollment_without_optional_ico(self, page: Page, registered_user: dict):
         """[TC-US12-05] Úspěšný zápis na kurz bez vyplnění nepovinného pole IČO."""
         self._login_as_customer(page, registered_user)

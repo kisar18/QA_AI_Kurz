@@ -91,10 +91,6 @@ class TestHomeDashboard:
         expect(self.home_page.welcome_section).to_be_visible()
         step("Ověřeno úspěšné přesměrování z katalogu kurzů na /home")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Nepřihlášený návštěvník při vstupu na /home není přesměrován na /login ani /courses, obsah katalogu se vykreslí přímo na URL /home",
-        strict=True,
-    )
     def test_tc_us17_03_prevention_of_unauthenticated_access_to_dashboard(self, page: Page):
         """[TC-US17-03] Zamezení přístupu na domovskou nástěnku pro nepřihlášeného návštěvníka."""
         # Pokus o přímou navigaci nepřihlášeného uživatele na /home

@@ -77,10 +77,6 @@ class TestCourseIterations:
         expect(self.courses_page.iterations_heading).to_be_visible()
         step("Ověřeno úspěšné uložení termínu a přesměrování na detail kurzu /courses/1")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Formulář vypsání termínu postrádá validaci povinných polí a odešle i prázdný termín",
-        strict=True,
-    )
     def test_tc_us15_02_validation_of_required_fields_empty_form(self, page: Page, lector_user: dict):
         """[TC-US15-02] Validace povinných polí při odeslání prázdného nebo neúplného formuláře."""
         self._login_as_lector(page, lector_user)
@@ -100,10 +96,6 @@ class TestCourseIterations:
         expect(page).to_have_url(re.compile(r".*/create-iteration$"))
         step("Ověřeno, že prázdný formulář termínu nebyl odeslán")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace (RBAC): Běžný zákazník má přístup k formuláři vypsání nového termínu běhu kurzu",
-        strict=True,
-    )
     def test_tc_us15_03_prevention_of_iteration_creation_for_student_and_guest_rbac(
         self, page: Page, registered_user: dict
     ):
@@ -120,10 +112,6 @@ class TestCourseIterations:
         expect(self.iteration_create_page.container).not_to_be_visible()
         step("Ověřeno, že nepřihlášenému hostovi se formulář vytvoření termínu nezobrazí")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Formulář postrádá logickou validaci časové souslednosti (umožní konec před začátkem)",
-        strict=True,
-    )
     def test_tc_us15_04_logical_validation_of_chronological_sequence(self, page: Page, lector_user: dict):
         """[TC-US15-04] Logická validace časové souslednosti termínu kurzu."""
         self._login_as_lector(page, lector_user)
@@ -185,10 +173,6 @@ class TestCourseIterations:
         assert iteration_count >= 2, f"Očekávány alespoň 2 vypsané termíny, nalezeno: {iteration_count}"
         step(f"Ověřena přítomnost {iteration_count} nezávislých termínů na detailu kurzu")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Systém nevaliduje datum zahájení a umožní vypsat termín v minulosti",
-        strict=True,
-    )
     def test_tc_us15_07_validation_of_past_start_date(self, page: Page, lector_user: dict):
         """[TC-US15-07] Validace data zahájení v minulosti."""
         self._login_as_lector(page, lector_user)
@@ -208,10 +192,6 @@ class TestCourseIterations:
         expect(page).to_have_url(re.compile(r".*/create-iteration$"))
         step("Ověřeno, že termín s datem v minulosti byl odmítnut")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace / nepodporováno: V aplikaci neexistuje rozlišení vlastnictví kurzu mezi lektory a chybí autorizační kontrola",
-        strict=True,
-    )
     def test_tc_us15_08_restriction_of_iteration_creation_for_foreign_course(
         self, page: Page, lector_user: dict
     ):

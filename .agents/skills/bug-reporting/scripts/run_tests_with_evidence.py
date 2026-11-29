@@ -1,7 +1,7 @@
 """Spouštěč automatizovaných testů se sběrem důkazů a metadat pro bug reporting.
 
 Tento skript:
-1. Spustí pytest s konfigurací pro ukládání reálných screenshotů při chybě (--runxfail, --screenshot=only-on-failure).
+1. Spustí pytest s konfigurací pro ukládání reálných screenshotů při chybě (--screenshot=only-on-failure).
 2. Pro každý padající test dohledá skutečný screenshot pořízený Playwrightem v reports/evidence/.
 3. Z manual_tests/ načte schválené kroky, očekávané výsledky a názvy test casů.
 4. Vygeneruje reports/test_run_data.json a reports/bug_reports.json.
@@ -139,34 +139,23 @@ def find_evidence_for_test(evidence_dir: Path, test_name: str) -> str:
 
 
 def extract_test_metadata(file_path: Path, test_func_name: str) -> dict:
-    """Extrahuje z AST testu docstring, kroky a informaci o xfail dekorátoru."""
+    """Extrahuje z AST testu docstring a kroky."""
     raw_name = test_func_name.split("[")[0]
     if not file_path.exists():
-        return {"docstring": "", "steps": [], "is_xfail": False, "xfail_reason": ""}
+        return {"docstring": "", "steps": []}
 
     try:
         source = file_path.read_text(encoding="utf-8")
         tree = ast.parse(source)
     except Exception:
-        return {"docstring": "", "steps": [], "is_xfail": False, "xfail_reason": ""}
+        return {"docstring": "", "steps": []}
 
     docstring = ""
     steps = []
-    is_xfail = False
-    xfail_reason = ""
 
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == raw_name:
             docstring = ast.get_docstring(node) or ""
-            for dec in node.decorator_list:
-                if isinstance(dec, ast.Call) and getattr(dec.func, "attr", "") == "xfail":
-                    is_xfail = True
-                    for kw in dec.keywords:
-                        if kw.arg == "reason":
-                            if isinstance(kw.value, ast.Constant):
-                                xfail_reason = str(kw.value.value)
-                            elif isinstance(kw.value, ast.JoinedStr):
-                                xfail_reason = "Defekt aplikace"
 
             for child in ast.walk(node):
                 if isinstance(child, ast.Call):
@@ -181,8 +170,6 @@ def extract_test_metadata(file_path: Path, test_func_name: str) -> dict:
     return {
         "docstring": docstring,
         "steps": steps,
-        "is_xfail": is_xfail,
-        "xfail_reason": xfail_reason
     }
 
 
@@ -211,14 +198,13 @@ def run_tests(target: str = "tests", extra_args: list[str] | None = None) -> int
 
     junit_path = REPORTS_DIR / "junit_report.xml"
 
-    # Sestavení příkazu pro pytest s --runxfail pro pořízení reálných screenshotů ze selhání
+    # Sestavení příkazu pro pytest pro pořízení reálných screenshotů ze selhání
     cmd = [
         sys.executable,
         "-m",
         "pytest",
         target,
         f"--junitxml={junit_path}",
-        "--runxfail",
         "--screenshot=only-on-failure",
         "--tracing=retain-on-failure",
         f"--output={EVIDENCE_DIR}",
@@ -235,7 +221,6 @@ def run_tests(target: str = "tests", extra_args: list[str] | None = None) -> int
 
     # 3. Parsování výsledků z JUnit XML
     failed_tests = []
-    xfailed_tests = []
     total_tests = 0
     passed_tests = 0
     skipped_tests = 0
@@ -279,16 +264,10 @@ def run_tests(target: str = "tests", extra_args: list[str] | None = None) -> int
                             "error_message": err_message,
                             "traceback": traceback_text,
                             "evidence": evidence_file,
-                            "is_xfail": meta["is_xfail"],
-                            "xfail_reason": meta["xfail_reason"],
                         }
+                        failed_tests.append(test_entry)
 
-                        if meta["is_xfail"]:
-                            xfailed_tests.append(test_entry)
-                        else:
-                            failed_tests.append(test_entry)
-
-            passed_tests = max(0, total_tests - len(failed_tests) - len(xfailed_tests) - skipped_tests)
+            passed_tests = max(0, total_tests - len(failed_tests) - skipped_tests)
         except Exception as e:
             print(f"[BugReporter] Varování při parsování JUnit XML: {e}")
 
@@ -308,23 +287,20 @@ def run_tests(target: str = "tests", extra_args: list[str] | None = None) -> int
         "total": total_tests,
         "passed": passed_tests,
         "failed": len(failed_tests),
-        "skipped": len(xfailed_tests) + skipped_tests,
+        "skipped": skipped_tests,
         "environment": env_info,
         "failed_tests": failed_tests,
-        "xfailed_tests": xfailed_tests,
     }
 
     RUN_DATA_FILE.write_text(json.dumps(run_data, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"[BugReporter] Výsledky uloženy do {RUN_DATA_FILE}")
-    print(f"[BugReporter] Celkem: {total_tests}, Prošlo: {passed_tests}, Aktivní selhání: {len(failed_tests)}, XFail: {len(xfailed_tests)}")
+    print(f"[BugReporter] Celkem: {total_tests}, Prošlo: {passed_tests}, Selhalo: {len(failed_tests)}, Přeskočeno: {skipped_tests}")
 
-    # 6. Sestavení strukturovaných bug reportů pro všechny pády i očekávaná selhání
-    all_defects = failed_tests + xfailed_tests
-    if all_defects:
+    # 6. Sestavení strukturovaných bug reportů pro všechny padající testy
+    if failed_tests:
         all_bug_reports = []
-        for idx, ft in enumerate(all_defects, 1):
+        for idx, ft in enumerate(failed_tests, 1):
             raw_name = ft["name"].split("[")[0]
-            is_xfail = ft.get("is_xfail", False)
 
             # Mapování na TC ID
             m = TC_PATTERN.search(raw_name)
@@ -355,13 +331,8 @@ def run_tests(target: str = "tests", extra_args: list[str] | None = None) -> int
                 expected = f"Aplikace splní specifikované chování dle {tcid} bez chyb a výjimek."
 
             # Skutečný výsledek
-            if is_xfail and ft.get("xfail_reason"):
-                actual = ft["xfail_reason"]
-                if not actual.lower().startswith("defekt"):
-                    actual = f"Defekt aplikace: {actual}"
-            else:
-                cleaned = clean_error_message(ft.get("error_message") or ft.get("traceback") or "")
-                actual = f"Selhání testu: {cleaned}"
+            cleaned = clean_error_message(ft.get("error_message") or ft.get("traceback") or "")
+            actual = f"Selhání testu: {cleaned}"
 
             # Důkaz (screenshot)
             evidence_path = ft.get("evidence", "")
@@ -381,7 +352,7 @@ def run_tests(target: str = "tests", extra_args: list[str] | None = None) -> int
                 "actual_result": actual,
                 "environment": f"{env_info['os']}, {env_info['browser']}, URL: {env_info['base_url']}",
                 "evidence": evidence_path,
-                "status": "XFAIL" if is_xfail else "FAILED",
+                "status": "FAILED",
                 "stacktrace": ft.get("traceback", "")[:1000],
             })
 

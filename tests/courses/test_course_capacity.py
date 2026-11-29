@@ -102,10 +102,6 @@ class TestCourseCapacity:
         expect(enroll_btn).not_to_be_visible()
         step("Ověřeno, že tlačítko pro registraci je pro plně obsazený běh skryto")
 
-    @pytest.mark.xfail(
-        reason="Defekt aplikace: Backend neověřuje kapacitu a umožní odeslat registraci na plně obsazený běh bez zamítnutí",
-        strict=True,
-    )
     def test_tc_us11_03_direct_url_access_to_fully_booked_iteration(self, page: Page, registered_user: dict):
         """[TC-US11-03] Zamezení přímého zápisu na plně obsazený běh přes přímou URL."""
         self._login_as_customer(page, registered_user)
