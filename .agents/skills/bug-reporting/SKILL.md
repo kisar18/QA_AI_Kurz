@@ -59,4 +59,4 @@ Každý zaznamenaný pád testu musí v reportu obsahovat:
    - Pokud skončí s kódem `1` (`NENÍ HOTOVO`), oprav hlášené nedostatky. Jinak tě hook `Stop` nepustí odpověď dokončit.
 
 5. **Předání výsledku uživateli:**
-   Uživateli sděl souhrnné statistiky (počet testů celkem, úspěšných a selhaných) a předej klikací odkaz na vygenerovaný soubor [docs/bug_overview.html](file:///c:/Users/marti/Documents/VyvojAplikaci/QA_AI_kurz/Lekce1/docs/bug_overview.html).
+   Uživateli sděl souhrnné statistiky (počet testů celkem, úspěšných a selhaných) a předej klikací odkaz na vygenerovaný soubor [docs/bug_overview.html](../../../docs/bug_overview.html).

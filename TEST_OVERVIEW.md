@@ -1,7 +1,7 @@
 # Přehled automatizovaných testů (Test Catalog)
 
 > Automaticky vygenerovaný přehled všech testů, kroků a kontrol v projektu.
-> Datum vygenerování: **2026-11-29 17:27:38**
+> Datum vygenerování: **2026-11-30 17:16:06**
 
 ## Souhrnná statistika
 

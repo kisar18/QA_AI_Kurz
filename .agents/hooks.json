@@ -3,7 +3,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "python scripts/check_bug_reporting_dod.py",
+        "command": "python .agents/scripts/check_bug_reporting_dod.py",
         "timeout": 30
       }
     ]

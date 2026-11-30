@@ -3,31 +3,25 @@
 Pravidlo projektu:
 Testování musí VŽDY proběhnout s plným bug reportingem a důkazy.
 Hook zabezpečuje, že jakýkoliv běh testů nebo požadavek na testování (i při pokusu vynechat report)
-nesmí skončit bez vygenerovaného HTML přehledu chyb (reports/bug_overview.html) a kompletních reportů.
+nesmí skončit bez vygenerovaného HTML přehledu chyb (docs/bug_overview.html) a kompletních reportů.
 
 Principy z kapitoly 5 kurzu:
 1. Zasahuje při jakémkoliv požadavku na testování nebo běhu testů (analyzuje transcript relace,
    uživatelský vstup i aktivní marker reports/.bug_reporting_active).
-2. Nekontroluje jen existenci souboru, ale HLOUBKOVÝ OBSAH:
-   - Zda existuje reports/bug_overview.html i reports/test_run_data.json.
-   - Zda běh proběhl přes runner se sběrem důkazů (run_tests_with_evidence.py).
-   - Zda je v HTML reportován KAŽDÝ padající test.
-   - Zda každý report obsahuje VŠECHNA povinná pole:
-     * Kroky k reprodukci (steps_to_reproduce)
-     * Očekávaný výsledek (expected_result)
-     * Skutečný výsledek (actual_result)
-     * Prostředí (environment)
-     * Důkaz (evidence) – soubor musí fyzicky existovat na disku!
+2. Hloubkovou validaci obsahu nedubluje, ale přímo volá funkci `validate_bug_reporting_dod()`
+   z `.agents/skills/bug-reporting/scripts/verify_bug_reports.py`.
 3. Ochrana proti zacyklení a chybám:
    - Na výstup VŽDY vrátí validní JSON, nikdy nespadne neošetřenou výjimkou.
    - Sleduje continuationActive a executionNum pro bezpečné uvolnění po opakovaných pokusech.
 """
 
+import importlib.util
 import json
 import os
 import re
 import sys
 from pathlib import Path
+
 
 def find_project_root(payload: dict | None = None) -> Path:
     """Dynamicky a spolehlivě určí kořenový adresář projektu."""
@@ -47,14 +41,6 @@ def find_project_root(payload: dict | None = None) -> Path:
 PROJECT_ROOT = find_project_root()
 REPORTS_DIR = PROJECT_ROOT / "reports"
 MARKER_FILE = REPORTS_DIR / ".bug_reporting_active"
-RUN_DATA_FILE = REPORTS_DIR / "test_run_data.json"
-HTML_OUTPUT_FILE = REPORTS_DIR / "bug_overview.html"
-BUG_REPORTS_FILE = REPORTS_DIR / "bug_reports.json"
-
-PLACEHOLDER_PATTERN = re.compile(
-    r"\b(todo|tbd|doplnit|vyplnit|n/a|placeholder|none|unknown|chyba)\b",
-    re.IGNORECASE,
-)
 
 
 def respond(decision: str, reason: str | None = None) -> None:
@@ -158,133 +144,25 @@ def is_testing_or_reporting_active(payload: dict) -> tuple[bool, str]:
     return False, ""
 
 
-def validate_content() -> list[str]:
-    """Hloubkově ověří obsah HTML přehledu a bug reportů."""
-    errors = []
+def load_validate_bug_reporting_dod(project_root: Path):
+    """Načte funkci validate_bug_reporting_dod z verify_bug_reports.py."""
+    verify_script = (
+        project_root / ".agents" / "skills" / "bug-reporting" / "scripts" / "verify_bug_reports.py"
+    )
+    if not verify_script.exists():
+        raise FileNotFoundError(f"Chybí validační skript: '{verify_script}'")
 
-    # 1. Kontrola, zda testy proběhly se sběrem dat
-    if not RUN_DATA_FILE.exists():
-        errors.append(
-            "Chybí soubor 'reports/test_run_data.json' z běhu testů. "
-            "Každé testování v projektu musí být spuštěno se sběrem důkazů a metadat: "
-            "python .agents/skills/bug-reporting/scripts/run_tests_with_evidence.py"
-        )
-        return errors
+    spec = importlib.util.spec_from_file_location("verify_bug_reports", verify_script)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Nelze načíst modul z '{verify_script}'")
 
-    # Pokud testy běžely, ale chybí marker z run_tests_with_evidence.py (testy běžely např. přímo přes holý pytest)
-    if not MARKER_FILE.exists():
-        errors.append(
-            "Testy v aktuální relaci nebyly spuštěny přes runner 'run_tests_with_evidence.py' (chybí aktivní marker). "
-            "Spusťte testy pomocí: python .agents/skills/bug-reporting/scripts/run_tests_with_evidence.py"
-        )
-        return errors
-
-    try:
-        run_data = json.loads(RUN_DATA_FILE.read_text(encoding="utf-8"))
-    except Exception as e:
-        errors.append(f"Chyba při čtení run_data ('{RUN_DATA_FILE}'): {e}")
-        return errors
-
-    failed_tests = run_data.get("failed_tests", [])
-
-    # 2. Kontrola existence HTML reportu
-    if not HTML_OUTPUT_FILE.exists():
-        errors.append(
-            "Chybí výsledný přehled chyb 'reports/bug_overview.html'. "
-            "Vygenerujte jej pomocí: python .agents/skills/bug-reporting/scripts/generate_bug_overview.py"
-        )
-        return errors
-
-    try:
-        html_content = HTML_OUTPUT_FILE.read_text(encoding="utf-8")
-    except Exception as e:
-        errors.append(f"Nelze přečíst 'reports/bug_overview.html': {e}")
-        return errors
-
-    if not html_content.strip():
-        errors.append("Soubor 'reports/bug_overview.html' je prázdný!")
-        return errors
-
-    # Pokud žádné testy neselhaly
-    if len(failed_tests) == 0:
-        if "Všechny testy prošly" not in html_content and "Úspěšné testy" not in html_content:
-            errors.append("Všechny testy prošly, ale 'reports/bug_overview.html' neobsahuje potvrzení o úspěchu.")
-        return errors
-
-    # Načtení reportů
-    bug_reports = []
-    if BUG_REPORTS_FILE.exists():
-        try:
-            bug_reports = json.loads(BUG_REPORTS_FILE.read_text(encoding="utf-8"))
-        except Exception:
-            pass
-
-    if not bug_reports:
-        # Fallback z HTML
-        m = re.search(r'<script type="application/json" id="bug-reports-metadata">\s*(\{.*?\})\s*</script>', html_content, re.DOTALL)
-        if m:
-            try:
-                meta = json.loads(m.group(1))
-                bug_reports = meta.get("bug_reports", [])
-            except Exception:
-                pass
-
-    if len(bug_reports) < len(failed_tests):
-        errors.append(
-            f"HTML přehled obsahuje pouze {len(bug_reports)} reportů, ale v testech selhalo {len(failed_tests)} testů! "
-            f"Každý padající test musí mít svůj report."
-        )
-
-    failed_names = {t["name"] for t in failed_tests}
-    reported_names = {b.get("test_name") for b in bug_reports if b.get("test_name")}
-    missing_tests = failed_names - reported_names
-    if missing_tests:
-        errors.append(f"Chybí reporty pro tyto padající testy: {', '.join(sorted(missing_tests))}")
-
-    # Kontrola povinných polí
-    for bug in bug_reports:
-        bug_id = bug.get("id", "Neznámý BUG")
-        test_name = bug.get("test_name", "neznámý test")
-
-        # 1. Kroky k reprodukci
-        steps = bug.get("steps_to_reproduce")
-        if not steps:
-            errors.append(f"[{bug_id} ({test_name})] Chybí kroky k reprodukci (steps_to_reproduce).")
-        elif isinstance(steps, list):
-            valid_steps = [s for s in steps if str(s).strip() and not PLACEHOLDER_PATTERN.search(str(s).strip())]
-            if not valid_steps:
-                errors.append(f"[{bug_id} ({test_name})] Kroky k reprodukci jsou prázdné nebo obsahují zakázané zástupné texty (TODO/TBD).")
-
-        # 2. Očekávaný výsledek
-        expected = str(bug.get("expected_result", "")).strip()
-        if len(expected) < 8 or PLACEHOLDER_PATTERN.fullmatch(expected.lower()):
-            errors.append(f"[{bug_id} ({test_name})] Chybí nebo je příliš stručný/zástupný očekávaný výsledek (expected_result).")
-
-        # 3. Skutečný výsledek
-        actual = str(bug.get("actual_result", "")).strip()
-        if len(actual) < 8 or PLACEHOLDER_PATTERN.fullmatch(actual.lower()):
-            errors.append(f"[{bug_id} ({test_name})] Chybí nebo je příliš stručný/zástupný skutečný výsledek (actual_result).")
-
-        # 4. Prostředí
-        env = str(bug.get("environment", "")).strip()
-        if len(env) < 5 or PLACEHOLDER_PATTERN.fullmatch(env.lower()):
-            errors.append(f"[{bug_id} ({test_name})] Chybí platné specifikace prostředí (environment: OS, prohlížeč, URL).")
-
-        # 5. Důkaz (evidence) a existence na disku
-        evidence = str(bug.get("evidence", "")).strip()
-        if not evidence or PLACEHOLDER_PATTERN.fullmatch(evidence.lower()):
-            errors.append(f"[{bug_id} ({test_name})] Chybí odkaz na důkaz (evidence: screenshot nebo trace).")
-        else:
-            evidence_path = PROJECT_ROOT / evidence
-            if not evidence_path.exists():
-                errors.append(f"[{bug_id} ({test_name})] Soubor důkazu '{evidence}' na disku neexistuje!")
-
-    return errors
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.validate_bug_reporting_dod
 
 
 def main():
-    global PROJECT_ROOT, REPORTS_DIR, MARKER_FILE, RUN_DATA_FILE, HTML_OUTPUT_FILE, BUG_REPORTS_FILE
-    from datetime import datetime
+    global PROJECT_ROOT, REPORTS_DIR, MARKER_FILE
     payload = {}
     try:
         raw = sys.stdin.buffer.read()
@@ -304,9 +182,6 @@ def main():
                 PROJECT_ROOT = new_root
                 REPORTS_DIR = PROJECT_ROOT / "reports"
                 MARKER_FILE = REPORTS_DIR / ".bug_reporting_active"
-                RUN_DATA_FILE = REPORTS_DIR / "test_run_data.json"
-                HTML_OUTPUT_FILE = REPORTS_DIR / "bug_overview.html"
-                BUG_REPORTS_FILE = REPORTS_DIR / "bug_reports.json"
 
         # KROK 1: Scoping – kontrola, zda proběhlo testování nebo byl vznesen požadavek na testování/bug-reporting
         active, trigger_reason = is_testing_or_reporting_active(payload)
@@ -321,10 +196,11 @@ def main():
         if continuation_active and execution_num >= 4:
             respond("allow")
 
-        # KROK 3: Hloubková kontrola obsahu (DoD testování a bug reportingu)
-        errors = validate_content()
+        # KROK 3: Hloubková kontrola obsahu (DoD) delegovaná do verify_bug_reports.py
+        validate_bug_reporting_dod = load_validate_bug_reporting_dod(PROJECT_ROOT)
+        is_valid, errors = validate_bug_reporting_dod()
 
-        if errors:
+        if not is_valid:
             reason_msg = (
                 f"🛑 Definice hotovo (DoD): Testování v projektu musí být vždy zakončeno bug reportingem!\n"
                 f"Důvod aktivace kontroly: {trigger_reason}\n\n"
