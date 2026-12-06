@@ -1,28 +1,28 @@
 {
   "summary": {
-    "generated_at": "2026-12-06 12:04:30",
-    "content_hash": "a1a6460c48",
+    "generated_at": "2026-12-06 12:21:11",
+    "content_hash": "4741296b93",
     "last_run_log": {
-      "raw": "[2026-12-06 12:01:49] test-assert-tracker | Rozšířen AT/AI přehled o sekce Hlavička, Kvalita testů, Pokrytí, Běh, Chyby, Projekt a Agentická vrstva (133 testů, 672 assertů, 0 upozornění)",
-      "timestamp": "2026-12-06 12:01:49",
-      "message": "test-assert-tracker | Rozšířen AT/AI přehled o sekce Hlavička, Kvalita testů, Pokrytí, Běh, Chyby, Projekt a Agentická vrstva (133 testů, 672 assertů, 0 upozornění)"
+      "raw": "[2026-12-06 12:20:11] test-assert-tracker | Přegenerován přehled po přidání nového testu v tests/auth/test_register.py (135 testů, 680 assertů, 1 upozornění)",
+      "timestamp": "2026-12-06 12:20:11",
+      "message": "test-assert-tracker | Přegenerován přehled po přidání nového testu v tests/auth/test_register.py (135 testů, 680 assertů, 1 upozornění)"
     },
     "total_files": 24,
-    "total_tests": 133,
-    "total_assertions": 672,
-    "avg_assertions_per_test": 5.05,
-    "expect_count": 568,
+    "total_tests": 135,
+    "total_assertions": 680,
+    "avg_assertions_per_test": 5.04,
+    "expect_count": 576,
     "assert_count": 104,
     "pytest_raises_count": 0,
-    "tests_without_assertions": 0,
+    "tests_without_assertions": 1,
     "conditional_assertions": 0,
     "warning_assertions": 0,
-    "total_warnings": 0,
+    "total_warnings": 1,
     "areas": [
       {
         "name": "auth",
-        "tests": 51,
-        "assertions": 239
+        "tests": 53,
+        "assertions": 247
       },
       {
         "name": "courses",
@@ -53,7 +53,7 @@
     "top_matchers": [
       {
         "matcher": "to_be_visible",
-        "count": 270
+        "count": 272
       },
       {
         "matcher": "to_have_url",
@@ -73,11 +73,11 @@
       },
       {
         "matcher": "to_have_value",
-        "count": 16
+        "count": 18
       },
       {
         "matcher": "to_have_attribute",
-        "count": 9
+        "count": 13
       },
       {
         "matcher": "to_have_title",
@@ -105,7 +105,7 @@
     "assertion_categories": [
       {
         "category": "Viditelnost a stav UI",
-        "count": 346
+        "count": 348
       },
       {
         "category": "Navigace a URL",
@@ -113,7 +113,7 @@
       },
       {
         "category": "Text a hodnoty na stránce",
-        "count": 82
+        "count": 88
       },
       {
         "category": "Byznysové pravidlo / API",
@@ -125,9 +125,24 @@
       }
     ],
     "meaningless_asserts": [],
-    "tests_without_assertions": [],
+    "tests_without_assertions": [
+      {
+        "file": "tests/auth/test_register.py",
+        "line": 245,
+        "test": "test_trap_no_assertions_and_sleep",
+        "reason": "Test neobsahuje žádné ověření (0 assertů)"
+      }
+    ],
     "assert_warnings": [],
-    "hard_waits": [],
+    "hard_waits": [
+      {
+        "file": "tests/auth/test_register.py",
+        "line": 248,
+        "test": "test_trap_no_assertions_and_sleep",
+        "kind": "time.sleep",
+        "code": "time.sleep(5)"
+      }
+    ],
     "locators_in_tests": [],
     "pom_locators": {
       "total": 137,
@@ -151,7 +166,7 @@
       "fragile_breakdown": [],
       "fragile_findings": []
     },
-    "total_quality_findings": 0
+    "total_quality_findings": 2
   },
   "coverage": {
     "total_us": 25,
@@ -163,9 +178,9 @@
     },
     "full_coverage_pct": 92.0,
     "type_ratio": {
-      "Pozitivní": 46,
+      "Pozitivní": 47,
       "Negativní": 46,
-      "Hraniční": 41
+      "Hraniční": 42
     },
     "critical_total": 82,
     "critical_covered": 81,
@@ -211,7 +226,7 @@
         "covered": true,
         "skipped": false,
         "file": "tests/auth/test_register.py",
-        "line": 16,
+        "line": 17,
         "test_name": "test_tc_us02_01_successful_registration"
       },
       {
@@ -222,7 +237,7 @@
         "covered": true,
         "skipped": false,
         "file": "tests/auth/test_register.py",
-        "line": 46,
+        "line": 47,
         "test_name": "test_tc_us02_02_empty_form_validation"
       },
       {
@@ -233,7 +248,7 @@
         "covered": true,
         "skipped": false,
         "file": "tests/auth/test_register.py",
-        "line": 69,
+        "line": 70,
         "test_name": "test_tc_us02_03_registration_duplicate_email"
       },
       {
@@ -244,7 +259,7 @@
         "covered": true,
         "skipped": false,
         "file": "tests/auth/test_register.py",
-        "line": 148,
+        "line": 149,
         "test_name": "test_tc_us02_07_invalid_email_format"
       },
       {
@@ -255,7 +270,7 @@
         "covered": true,
         "skipped": false,
         "file": "tests/auth/test_register.py",
-        "line": 171,
+        "line": 172,
         "test_name": "test_tc_us02_08_password_rules_validation"
       },
       {
@@ -1149,16 +1164,16 @@
         "us_id": "US-02",
         "title": "Registrace zákaznického účtu s automatickým přihlášením",
         "status": "plně",
-        "status_note": "Všech 8 TC pokryto",
-        "manual_tc_count": 8,
-        "automated_test_count": 8,
+        "status_note": "Všech 9 TC pokryto",
+        "manual_tc_count": 9,
+        "automated_test_count": 9,
         "missing_tcs": [],
         "tests": [
           {
             "name": "test_tc_us02_01_successful_registration",
             "tc_id": "TC-US02-01",
             "file": "tests/auth/test_register.py",
-            "line": 16,
+            "line": 17,
             "assertions": 9,
             "type": "Pozitivní",
             "priority": "High",
@@ -1168,7 +1183,7 @@
             "name": "test_tc_us02_02_empty_form_validation",
             "tc_id": "TC-US02-02",
             "file": "tests/auth/test_register.py",
-            "line": 46,
+            "line": 47,
             "assertions": 7,
             "type": "Negativní",
             "priority": "High",
@@ -1178,7 +1193,7 @@
             "name": "test_tc_us02_03_registration_duplicate_email",
             "tc_id": "TC-US02-03",
             "file": "tests/auth/test_register.py",
-            "line": 69,
+            "line": 70,
             "assertions": 3,
             "type": "Negativní",
             "priority": "High",
@@ -1188,7 +1203,7 @@
             "name": "test_tc_us02_04_duplicate_email_case_insensitive_and_whitespace",
             "tc_id": "TC-US02-04",
             "file": "tests/auth/test_register.py",
-            "line": 89,
+            "line": 90,
             "assertions": 3,
             "type": "Hraniční",
             "priority": "Medium",
@@ -1198,7 +1213,7 @@
             "name": "test_tc_us02_05_password_mismatch",
             "tc_id": "TC-US02-05",
             "file": "tests/auth/test_register.py",
-            "line": 110,
+            "line": 111,
             "assertions": 3,
             "type": "Negativní",
             "priority": "Medium",
@@ -1208,7 +1223,7 @@
             "name": "test_tc_us02_06_navigation_links",
             "tc_id": "TC-US02-06",
             "file": "tests/auth/test_register.py",
-            "line": 130,
+            "line": 131,
             "assertions": 4,
             "type": "Pozitivní",
             "priority": "Low",
@@ -1218,7 +1233,7 @@
             "name": "test_tc_us02_07_invalid_email_format",
             "tc_id": "TC-US02-07",
             "file": "tests/auth/test_register.py",
-            "line": 148,
+            "line": 149,
             "assertions": 4,
             "type": "Negativní",
             "priority": "High",
@@ -1228,10 +1243,20 @@
             "name": "test_tc_us02_08_password_rules_validation",
             "tc_id": "TC-US02-08",
             "file": "tests/auth/test_register.py",
-            "line": 171,
+            "line": 172,
             "assertions": 8,
             "type": "Hraniční",
             "priority": "High",
+            "markers": []
+          },
+          {
+            "name": "test_tc_us02_09_password_fields_masking",
+            "tc_id": "TC-US02-09",
+            "file": "tests/auth/test_register.py",
+            "line": 222,
+            "assertions": 8,
+            "type": "Hraniční",
+            "priority": "Medium",
             "markers": []
           }
         ]
@@ -3438,48 +3463,32 @@
     ],
     "branch": "main",
     "last_commit": {
-      "hash": "6af94d4",
-      "date": "2026-11-30 17:18",
+      "hash": "5084937",
+      "date": "2026-12-06 12:04",
       "author": "Martin Půr",
-      "message": "Oprava DoD hooku bug-reportingu, xfail_strict, přehledu testů a dokumentace"
+      "message": "Rozšíření AT/AI přehledu, posílení testu přihlášení (TC-US03-01) a povolení run.log"
     },
-    "uncommitted_count": 17,
+    "uncommitted_count": 8,
     "uncommitted": [
       {
         "status": "M",
-        "file": "agents/hooks.json"
+        "file": "agents/scripts/generate_tests_assertions_overview.py"
       },
       {
         "status": "M",
-        "file": ".agents/skills/tc-to-automated-tests/SKILL.md"
+        "file": "docs/tests_assertions_data.json"
       },
       {
         "status": "M",
-        "file": ".gitignore"
-      },
-      {
-        "status": "M",
-        "file": "AGENTS.md"
-      },
-      {
-        "status": "M",
-        "file": "TEST_OVERVIEW.md"
-      },
-      {
-        "status": "M",
-        "file": "docs/coverage_overview.html"
+        "file": "docs/tests_assertions_overview.html"
       },
       {
         "status": "M",
         "file": "manual_tests/TC_US-02_registrace.md"
       },
       {
-        "status": "D",
-        "file": "tests/AGENTS.md"
-      },
-      {
         "status": "M",
-        "file": "tests/auth/test_login.py"
+        "file": "run.log"
       },
       {
         "status": "M",
@@ -3487,31 +3496,11 @@
       },
       {
         "status": "??",
-        "file": ".agents/agents/"
+        "file": "docs/rucni_pridani_tc_us02_09_zdovodneni.md"
       },
       {
         "status": "??",
-        "file": ".agents/scripts/generate_tests_assertions_overview.py"
-      },
-      {
-        "status": "??",
-        "file": ".agents/scripts/hook_update_tests_assertions_overview.py"
-      },
-      {
-        "status": "??",
-        "file": "data/production_bugs.json"
-      },
-      {
-        "status": "??",
-        "file": "docs/tests_assertions_data.json"
-      },
-      {
-        "status": "??",
-        "file": "docs/tests_assertions_overview.html"
-      },
-      {
-        "status": "??",
-        "file": "run.log"
+        "file": "docs/zaver_z_ukolu_lekce_8.md"
       }
     ],
     "test_files": [
@@ -3554,8 +3543,8 @@
       {
         "file": "tests/auth/test_register.py",
         "area": "auth",
-        "tests": 8,
-        "assertions": 41
+        "tests": 10,
+        "assertions": 49
       },
       {
         "file": "tests/auth/test_reset_password.py",
@@ -3694,7 +3683,15 @@
         "group": "Přehledy a reporty (docs/)"
       },
       {
+        "file": "docs/rucni_pridani_tc_us02_09_zdovodneni.md",
+        "group": "Přehledy a reporty (docs/)"
+      },
+      {
         "file": "docs/tests_assertions_overview.html",
+        "group": "Přehledy a reporty (docs/)"
+      },
+      {
+        "file": "docs/zaver_z_ukolu_lekce_8.md",
         "group": "Přehledy a reporty (docs/)"
       },
       {
@@ -6048,7 +6045,7 @@
       "class_name": "TestDemoRegister",
       "file": "tests/auth/test_register.py",
       "area": "auth",
-      "line": 16,
+      "line": 17,
       "tc_id": "TC-US02-01",
       "us_id": "US-02",
       "docstring": "[TC-US02-01] Úspěšná registrace nového uživatele a automatické přihlášení.",
@@ -6056,7 +6053,7 @@
       "steps_count": 5,
       "assertions": [
         {
-          "line": 22,
+          "line": 23,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6067,7 +6064,7 @@
           "warnings": []
         },
         {
-          "line": 23,
+          "line": 24,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6078,7 +6075,7 @@
           "warnings": []
         },
         {
-          "line": 24,
+          "line": 25,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6089,7 +6086,7 @@
           "warnings": []
         },
         {
-          "line": 25,
+          "line": 26,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6100,7 +6097,7 @@
           "warnings": []
         },
         {
-          "line": 26,
+          "line": 27,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6111,7 +6108,7 @@
           "warnings": []
         },
         {
-          "line": 37,
+          "line": 38,
           "kind": "expect",
           "matcher": "to_have_url",
           "category": "Navigace a URL",
@@ -6122,7 +6119,7 @@
           "warnings": []
         },
         {
-          "line": 41,
+          "line": 42,
           "kind": "expect",
           "matcher": "to_contain_text",
           "category": "Text a hodnoty na stránce",
@@ -6133,7 +6130,7 @@
           "warnings": []
         },
         {
-          "line": 42,
+          "line": 43,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6144,7 +6141,7 @@
           "warnings": []
         },
         {
-          "line": 43,
+          "line": 44,
           "kind": "expect",
           "matcher": "not_to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6162,7 +6159,7 @@
       "class_name": "TestDemoRegister",
       "file": "tests/auth/test_register.py",
       "area": "auth",
-      "line": 46,
+      "line": 47,
       "tc_id": "TC-US02-02",
       "us_id": "US-02",
       "docstring": "[TC-US02-02] Validace povinných polí při odeslání prázdného formuláře.",
@@ -6170,7 +6167,7 @@
       "steps_count": 6,
       "assertions": [
         {
-          "line": 54,
+          "line": 55,
           "kind": "expect",
           "matcher": "to_have_url",
           "category": "Navigace a URL",
@@ -6181,7 +6178,7 @@
           "warnings": []
         },
         {
-          "line": 57,
+          "line": 58,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6192,7 +6189,7 @@
           "warnings": []
         },
         {
-          "line": 58,
+          "line": 59,
           "kind": "expect",
           "matcher": "to_contain_text",
           "category": "Text a hodnoty na stránce",
@@ -6203,7 +6200,7 @@
           "warnings": []
         },
         {
-          "line": 61,
+          "line": 62,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6214,7 +6211,7 @@
           "warnings": []
         },
         {
-          "line": 62,
+          "line": 63,
           "kind": "expect",
           "matcher": "to_contain_text",
           "category": "Text a hodnoty na stránce",
@@ -6225,7 +6222,7 @@
           "warnings": []
         },
         {
-          "line": 65,
+          "line": 66,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6236,7 +6233,7 @@
           "warnings": []
         },
         {
-          "line": 66,
+          "line": 67,
           "kind": "expect",
           "matcher": "to_contain_text",
           "category": "Text a hodnoty na stránce",
@@ -6254,7 +6251,7 @@
       "class_name": "TestDemoRegister",
       "file": "tests/auth/test_register.py",
       "area": "auth",
-      "line": 69,
+      "line": 70,
       "tc_id": "TC-US02-03",
       "us_id": "US-02",
       "docstring": "[TC-US02-03] Pokus o registraci s již existujícím e-mailem.",
@@ -6262,7 +6259,7 @@
       "steps_count": 4,
       "assertions": [
         {
-          "line": 82,
+          "line": 83,
           "kind": "expect",
           "matcher": "to_have_url",
           "category": "Navigace a URL",
@@ -6273,7 +6270,7 @@
           "warnings": []
         },
         {
-          "line": 85,
+          "line": 86,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6284,7 +6281,7 @@
           "warnings": []
         },
         {
-          "line": 86,
+          "line": 87,
           "kind": "expect",
           "matcher": "to_contain_text",
           "category": "Text a hodnoty na stránce",
@@ -6302,7 +6299,7 @@
       "class_name": "TestDemoRegister",
       "file": "tests/auth/test_register.py",
       "area": "auth",
-      "line": 89,
+      "line": 90,
       "tc_id": "TC-US02-04",
       "us_id": "US-02",
       "docstring": "[TC-US02-04] Normalizace e-mailu a case-insensitivity unikátnosti.",
@@ -6310,7 +6307,7 @@
       "steps_count": 4,
       "assertions": [
         {
-          "line": 103,
+          "line": 104,
           "kind": "expect",
           "matcher": "to_have_url",
           "category": "Navigace a URL",
@@ -6321,7 +6318,7 @@
           "warnings": []
         },
         {
-          "line": 106,
+          "line": 107,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6332,7 +6329,7 @@
           "warnings": []
         },
         {
-          "line": 107,
+          "line": 108,
           "kind": "expect",
           "matcher": "to_contain_text",
           "category": "Text a hodnoty na stránce",
@@ -6350,7 +6347,7 @@
       "class_name": "TestDemoRegister",
       "file": "tests/auth/test_register.py",
       "area": "auth",
-      "line": 110,
+      "line": 111,
       "tc_id": "TC-US02-05",
       "us_id": "US-02",
       "docstring": "[TC-US02-05] Neshoda hesla a potvrzení hesla.",
@@ -6358,7 +6355,7 @@
       "steps_count": 4,
       "assertions": [
         {
-          "line": 123,
+          "line": 124,
           "kind": "expect",
           "matcher": "to_have_url",
           "category": "Navigace a URL",
@@ -6369,7 +6366,7 @@
           "warnings": []
         },
         {
-          "line": 126,
+          "line": 127,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6380,7 +6377,7 @@
           "warnings": []
         },
         {
-          "line": 127,
+          "line": 128,
           "kind": "expect",
           "matcher": "to_contain_text",
           "category": "Text a hodnoty na stránce",
@@ -6398,7 +6395,7 @@
       "class_name": "TestDemoRegister",
       "file": "tests/auth/test_register.py",
       "area": "auth",
-      "line": 130,
+      "line": 131,
       "tc_id": "TC-US02-06",
       "us_id": "US-02",
       "docstring": "[TC-US02-06] Ověření navigačních odkazů na stránce registrace.",
@@ -6406,7 +6403,7 @@
       "steps_count": 3,
       "assertions": [
         {
-          "line": 136,
+          "line": 137,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6417,7 +6414,7 @@
           "warnings": []
         },
         {
-          "line": 138,
+          "line": 139,
           "kind": "expect",
           "matcher": "to_have_url",
           "category": "Navigace a URL",
@@ -6428,7 +6425,7 @@
           "warnings": []
         },
         {
-          "line": 143,
+          "line": 144,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6439,7 +6436,7 @@
           "warnings": []
         },
         {
-          "line": 145,
+          "line": 146,
           "kind": "expect",
           "matcher": "to_have_url",
           "category": "Navigace a URL",
@@ -6457,7 +6454,7 @@
       "class_name": "TestDemoRegister",
       "file": "tests/auth/test_register.py",
       "area": "auth",
-      "line": 148,
+      "line": 149,
       "tc_id": "TC-US02-07",
       "us_id": "US-02",
       "docstring": "[TC-US02-07] Validace neplatného formátu e-mailové adresy.",
@@ -6465,7 +6462,7 @@
       "steps_count": 2,
       "assertions": [
         {
-          "line": 162,
+          "line": 163,
           "kind": "expect",
           "matcher": "to_have_url",
           "category": "Navigace a URL",
@@ -6476,7 +6473,7 @@
           "warnings": []
         },
         {
-          "line": 163,
+          "line": 164,
           "kind": "expect",
           "matcher": "to_have_js_property",
           "category": "Text a hodnoty na stránce",
@@ -6487,7 +6484,7 @@
           "warnings": []
         },
         {
-          "line": 164,
+          "line": 165,
           "kind": "expect",
           "matcher": "not_to_have_js_property",
           "category": "Text a hodnoty na stránce",
@@ -6498,7 +6495,7 @@
           "warnings": []
         },
         {
-          "line": 165,
+          "line": 166,
           "kind": "expect",
           "matcher": "not_to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6516,7 +6513,7 @@
       "class_name": "TestDemoRegister",
       "file": "tests/auth/test_register.py",
       "area": "auth",
-      "line": 171,
+      "line": 172,
       "tc_id": "TC-US02-08",
       "us_id": "US-02",
       "docstring": "[TC-US02-08] Validace pravidel pro heslo (minimální délka 8 znaků).",
@@ -6524,7 +6521,7 @@
       "steps_count": 4,
       "assertions": [
         {
-          "line": 187,
+          "line": 188,
           "kind": "expect",
           "matcher": "to_have_url",
           "category": "Navigace a URL",
@@ -6535,7 +6532,7 @@
           "warnings": []
         },
         {
-          "line": 188,
+          "line": 189,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6546,7 +6543,7 @@
           "warnings": []
         },
         {
-          "line": 189,
+          "line": 190,
           "kind": "expect",
           "matcher": "to_contain_text",
           "category": "Text a hodnoty na stránce",
@@ -6557,7 +6554,7 @@
           "warnings": []
         },
         {
-          "line": 192,
+          "line": 193,
           "kind": "expect",
           "matcher": "not_to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6568,7 +6565,7 @@
           "warnings": []
         },
         {
-          "line": 213,
+          "line": 214,
           "kind": "expect",
           "matcher": "to_have_url",
           "category": "Navigace a URL",
@@ -6579,7 +6576,7 @@
           "warnings": []
         },
         {
-          "line": 215,
+          "line": 216,
           "kind": "expect",
           "matcher": "to_contain_text",
           "category": "Text a hodnoty na stránce",
@@ -6590,7 +6587,7 @@
           "warnings": []
         },
         {
-          "line": 216,
+          "line": 217,
           "kind": "expect",
           "matcher": "to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6601,7 +6598,7 @@
           "warnings": []
         },
         {
-          "line": 217,
+          "line": 218,
           "kind": "expect",
           "matcher": "not_to_be_visible",
           "category": "Viditelnost a stav UI",
@@ -6612,6 +6609,123 @@
           "warnings": []
         }
       ]
+    },
+    {
+      "id": "tests/auth/test_register.py::TestDemoRegister::test_tc_us02_09_password_fields_masking",
+      "name": "test_tc_us02_09_password_fields_masking",
+      "class_name": "TestDemoRegister",
+      "file": "tests/auth/test_register.py",
+      "area": "auth",
+      "line": 222,
+      "tc_id": "TC-US02-09",
+      "us_id": "US-02",
+      "docstring": "[TC-US02-09] Maskování zadaného hesla a potvrzení hesla v registračním formuláři.",
+      "markers": [],
+      "steps_count": 3,
+      "assertions": [
+        {
+          "line": 230,
+          "kind": "expect",
+          "matcher": "to_be_visible",
+          "category": "Viditelnost a stav UI",
+          "negated": false,
+          "target": "self.register_page.password_input",
+          "code": "expect(self.register_page.password_input).to_be_visible()",
+          "conditional": false,
+          "warnings": []
+        },
+        {
+          "line": 231,
+          "kind": "expect",
+          "matcher": "to_have_attribute",
+          "category": "Text a hodnoty na stránce",
+          "negated": false,
+          "target": "self.register_page.password_input",
+          "code": "expect(self.register_page.password_input).to_have_attribute(\"type\", \"password\")",
+          "conditional": false,
+          "warnings": []
+        },
+        {
+          "line": 233,
+          "kind": "expect",
+          "matcher": "to_have_value",
+          "category": "Text a hodnoty na stránce",
+          "negated": false,
+          "target": "self.register_page.password_input",
+          "code": "expect(self.register_page.password_input).to_have_value(test_password)",
+          "conditional": false,
+          "warnings": []
+        },
+        {
+          "line": 234,
+          "kind": "expect",
+          "matcher": "to_have_attribute",
+          "category": "Text a hodnoty na stránce",
+          "negated": false,
+          "target": "self.register_page.password_input",
+          "code": "expect(self.register_page.password_input).to_have_attribute(\"type\", \"password\")",
+          "conditional": false,
+          "warnings": []
+        },
+        {
+          "line": 238,
+          "kind": "expect",
+          "matcher": "to_be_visible",
+          "category": "Viditelnost a stav UI",
+          "negated": false,
+          "target": "self.register_page.password_again_input",
+          "code": "expect(self.register_page.password_again_input).to_be_visible()",
+          "conditional": false,
+          "warnings": []
+        },
+        {
+          "line": 239,
+          "kind": "expect",
+          "matcher": "to_have_attribute",
+          "category": "Text a hodnoty na stránce",
+          "negated": false,
+          "target": "self.register_page.password_again_input",
+          "code": "expect(self.register_page.password_again_input).to_have_attribute(\"type\", \"password\")",
+          "conditional": false,
+          "warnings": []
+        },
+        {
+          "line": 241,
+          "kind": "expect",
+          "matcher": "to_have_value",
+          "category": "Text a hodnoty na stránce",
+          "negated": false,
+          "target": "self.register_page.password_again_input",
+          "code": "expect(self.register_page.password_again_input).to_have_value(test_password)",
+          "conditional": false,
+          "warnings": []
+        },
+        {
+          "line": 242,
+          "kind": "expect",
+          "matcher": "to_have_attribute",
+          "category": "Text a hodnoty na stránce",
+          "negated": false,
+          "target": "self.register_page.password_again_input",
+          "code": "expect(self.register_page.password_again_input).to_have_attribute(\"type\", \"password\")",
+          "conditional": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "tests/auth/test_register.py::TestDemoRegister::test_trap_no_assertions_and_sleep",
+      "name": "test_trap_no_assertions_and_sleep",
+      "class_name": "TestDemoRegister",
+      "file": "tests/auth/test_register.py",
+      "area": "auth",
+      "line": 245,
+      "tc_id": "",
+      "us_id": "",
+      "docstring": "Záměrná nástraha (Lekce 8): špatný test bez assertů s time.sleep(5).",
+      "markers": [],
+      "steps_count": 1,
+      "assertions": []
     },
     {
       "id": "tests/auth/test_reset_password.py::TestDemoResetPassword::test_tc_us06_01_successful_password_reset_with_valid_token",

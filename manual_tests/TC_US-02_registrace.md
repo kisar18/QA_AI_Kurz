@@ -179,3 +179,20 @@
   - Pro hesla kratší než 8 znaků (`123`, `Abc123!`) se registrace zamítne, uživatel zůstává na stránce `/register`, pod polem Heslo se zobrazí chybová zpráva `The password field must be at least 8 characters.` a uživatel není přihlášen (tlačítko odhlášení není viditelné).
   - Pro heslo splňující minimální délku 8 znaků (`Heslo123`) registrace proběhne úspěšně, uživatel je automaticky přihlášen, přesměrován na `/home`, zobrazí se uvítací zpráva s jeho jménem a tlačítko odhlášení.
 
+---
+
+### [TC-US02-09] Maskování zadaného hesla a potvrzení hesla v registračním formuláři
+- **Pokrývá kritérium:** AC-1, AC-5
+- **Typ testu:** Hraniční
+- **Priorita:** Medium
+- **Předpoklady:**
+  - Uživatel není přihlášen.
+  - Otevřena stránka registrace (`/register`).
+- **Testovací data:**
+  - Testovací heslo: `MojeTajneHeslo123!`
+- **Kroky:**
+  1. Otevři stránku registrace `/register`.
+  2. Zkontroluj, že pole Heslo i Potvrzení hesla mají atribut `type="password"`.
+  3. Vepiš testovací heslo do obou polí a ověř, že znaky zůstávají maskované a nejsou zobrazeny v prostém textu.
+- **Očekávaný výsledek:**
+  - Obě pole hesla striktně maskují zadané znaky (`type="password"`) před i po vyplnění hodnoty.

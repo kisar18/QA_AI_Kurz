@@ -1,3 +1,4 @@
+import time
 import uuid
 import pytest
 from playwright.sync_api import Page, expect
@@ -216,3 +217,33 @@ class TestDemoRegister:
         expect(self.register_page.navbar.logout_button).to_be_visible()
         expect(self.register_page.navbar.login_link).not_to_be_visible()
         step("Ověřena úspěšná registrace a automatické přihlášení s minimálním 8znakovým heslem (AC-5)")
+
+
+    def test_tc_us02_09_password_fields_masking(self, page: Page):
+        """[TC-US02-09] Maskování zadaného hesla a potvrzení hesla v registračním formuláři."""
+        self.register_page.navigate()
+        step("Otevřena stránka registrace (/register)")
+
+        test_password = "MojeTajneHeslo123!"
+
+        # Ověření viditelnosti a maskování pole Heslo
+        expect(self.register_page.password_input).to_be_visible()
+        expect(self.register_page.password_input).to_have_attribute("type", "password")
+        self.register_page.password_input.fill(test_password)
+        expect(self.register_page.password_input).to_have_value(test_password)
+        expect(self.register_page.password_input).to_have_attribute("type", "password")
+        step("Ověřeno maskování pole Heslo (type='password') před i po zadání hodnoty")
+
+        # Ověření viditelnosti a maskování pole Potvrzení hesla
+        expect(self.register_page.password_again_input).to_be_visible()
+        expect(self.register_page.password_again_input).to_have_attribute("type", "password")
+        self.register_page.password_again_input.fill(test_password)
+        expect(self.register_page.password_again_input).to_have_value(test_password)
+        expect(self.register_page.password_again_input).to_have_attribute("type", "password")
+        step("Ověřeno maskování pole Potvrzení hesla (type='password') před i po zadání hodnoty")
+
+    def test_trap_no_assertions_and_sleep(self, page: Page):
+        """Záměrná nástraha (Lekce 8): špatný test bez assertů s time.sleep(5)."""
+        self.register_page.navigate()
+        time.sleep(5)
+        step("Nástraha: stránka registrace otevřena a čekalo se 5 s bez jakéhokoli ověření")

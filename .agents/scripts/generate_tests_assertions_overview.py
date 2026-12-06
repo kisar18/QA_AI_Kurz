@@ -1409,7 +1409,6 @@ def render_html(payload: dict[str, Any]) -> str:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="refresh" content="10" id="meta-refresh" />
   <title>AT/AI Přehled projektu – Kvalita testů, pokrytí a stav</title>
   <style>
     :root {{
@@ -1794,8 +1793,8 @@ def render_html(payload: dict[str, Any]) -> str:
         <div>
           <h1>AT/AI Přehled projektu</h1>
           <div class="subtitle">
-            Aktualizováno: <strong>{generated_at}</strong>
-            &nbsp;|&nbsp; Hash: <code>{content_hash}</code>
+            Aktualizováno: <strong id="hdr-generated-at">{generated_at}</strong>
+            &nbsp;|&nbsp; Hash: <code id="hdr-content-hash">{content_hash}</code>
             &nbsp;|&nbsp; U každého nálezu je uveden přesný <code>soubor:řádek</code>
           </div>
         </div>
@@ -1808,7 +1807,7 @@ def render_html(payload: dict[str, Any]) -> str:
       </div>
       <div class="runlog-strip">
         <strong>Poslední záznam z run.log:</strong>
-        <code>{last_log_raw}</code>
+        <code id="hdr-runlog">{last_log_raw}</code>
       </div>
     </header>
 
@@ -1879,24 +1878,40 @@ def render_html(payload: dict[str, Any]) -> str:
   <script id="report-data" type="application/json">{json_data}</script>
   <script>
     (function() {{
-      const DATA = JSON.parse(document.getElementById("report-data").textContent);
-      const S = DATA.summary;
-      const Q = DATA.quality;
-      const C = DATA.coverage;
-      const R = DATA.run_info;
-      const B = DATA.bugs;
-      const P = DATA.project;
-      const A = DATA.agentic;
+      let DATA = JSON.parse(document.getElementById("report-data").textContent);
+      let S = DATA.summary;
+      let Q = DATA.quality;
+      let C = DATA.coverage;
+      let R = DATA.run_info;
+      let B = DATA.bugs;
+      let P = DATA.project;
+      let A = DATA.agentic;
 
-      const STATE_KEY = "at_ai_overview_ui_v2";
-      let uiState = {{ tab: "quality", paused: false, search: "", area: "", kind: "", quality: "", usStatus: "" }};
+      const STATE_KEY = "at_ai_overview_ui_v3";
+      let uiState = {{ tab: "quality", paused: false, search: "", area: "", kind: "", quality: "", usStatus: "", openDetails: [], scrollY: 0 }};
       try {{
         const saved = sessionStorage.getItem(STATE_KEY);
         if (saved) uiState = Object.assign(uiState, JSON.parse(saved));
+        if (!Array.isArray(uiState.openDetails)) uiState.openDetails = [];
       }} catch (e) {{}}
       function saveState() {{
         try {{ sessionStorage.setItem(STATE_KEY, JSON.stringify(uiState)); }} catch (e) {{}}
       }}
+      function isDetailOpen(id) {{
+        return uiState.openDetails.includes(id);
+      }}
+      function setDetailOpen(id, isOpen) {{
+        const idx = uiState.openDetails.indexOf(id);
+        if (isOpen && idx === -1) uiState.openDetails.push(id);
+        if (!isOpen && idx !== -1) uiState.openDetails.splice(idx, 1);
+      }}
+      document.addEventListener("toggle", (e) => {{
+        const el = e.target;
+        if (el && el.tagName === "DETAILS" && el.dataset.detailId) {{
+          setDetailOpen(el.dataset.detailId, el.open);
+          saveState();
+        }}
+      }}, true);
 
       function esc(str) {{
         return String(str ?? "")
@@ -1923,13 +1938,14 @@ def render_html(payload: dict[str, Any]) -> str:
       }}
 
       // --- KPI PRUH ---
-      const qFindings = Q.total_quality_findings;
-      const runSub = R.available
-        ? `${{R.passed}} prošlo / ${{R.failed}} spadlo (${{R.pass_rate}} %)`
-        : "Bez záznamu běhu";
-      const prodBugsCount = (B.production && B.production.bugs) ? B.production.bugs.length : 0;
+      function renderKpis() {{
+        const qFindings = Q.total_quality_findings;
+        const runSub = R.available
+          ? `${{R.passed}} prošlo / ${{R.failed}} spadlo (${{R.pass_rate}} %)`
+          : "Bez záznamu běhu";
+        const prodBugsCount = (B.production && B.production.bugs) ? B.production.bugs.length : 0;
 
-      document.getElementById("kpi-grid").innerHTML = `
+        document.getElementById("kpi-grid").innerHTML = `
         <div class="kpi-card">
           <div class="kpi-label">Testy / Asserty</div>
           <div class="kpi-value">${{S.total_tests}} <span style="font-size:1rem;color:var(--muted)">/ ${{S.total_assertions}}</span></div>
@@ -1961,6 +1977,7 @@ def render_html(payload: dict[str, Any]) -> str:
           <div class="kpi-sub">Kritické: ${{B.severity_counts["Kritická"]}} • Uniklé do prod: ${{prodBugsCount}}</div>
         </div>
       `;
+      }}
 
       // --- 1. KVALITA TESTŮ ---
       function renderQuality() {{
@@ -2091,7 +2108,7 @@ def render_html(payload: dict[str, Any]) -> str:
             </div>
           </div>
 
-          <details class="card">
+          <details class="card" data-detail-id="critical-scenarios" ${{isDetailOpen("critical-scenarios") ? "open" : ""}}>
             <summary>
               <strong>Kritické byznysové scénáře (priorita High)</strong>
               <span class="badge badge-info">${{C.critical_covered}} / ${{C.critical_total}} aktivně pokryto</span>
@@ -2128,7 +2145,7 @@ def render_html(payload: dict[str, Any]) -> str:
           </div>
 
           ${{filteredUS.map(u => `
-            <details class="card">
+            <details class="card" data-detail-id="us-${{esc(u.us_id)}}" ${{isDetailOpen("us-" + u.us_id) ? "open" : ""}}>
               <summary>
                 <div>
                   <strong>${{esc(u.us_id)}}</strong> — ${{esc(u.title)}}
@@ -2210,7 +2227,7 @@ def render_html(payload: dict[str, Any]) -> str:
 
         document.getElementById("result-count").textContent = `Zobrazeno ${{filtered.length}} z ${{DATA.tests.length}} testů`;
         document.getElementById("tests-list").innerHTML = filtered.map(t => `
-          <details class="card test-card">
+          <details class="card test-card" data-detail-id="test-${{esc(t.id)}}" ${{isDetailOpen("test-" + t.id) ? "open" : ""}}>
             <summary>
               <div>
                 <strong>${{esc(t.name)}}</strong>
@@ -2258,10 +2275,18 @@ def render_html(payload: dict[str, Any]) -> str:
         }});
       }});
       document.getElementById("expand-all-btn").addEventListener("click", () => {{
-        document.querySelectorAll(".test-card").forEach(d => d.open = true);
+        document.querySelectorAll(".test-card").forEach(d => {{
+          d.open = true;
+          if (d.dataset.detailId) setDetailOpen(d.dataset.detailId, true);
+        }});
+        saveState();
       }});
       document.getElementById("collapse-all-btn").addEventListener("click", () => {{
-        document.querySelectorAll(".test-card").forEach(d => d.open = false);
+        document.querySelectorAll(".test-card").forEach(d => {{
+          d.open = false;
+          if (d.dataset.detailId) setDetailOpen(d.dataset.detailId, false);
+        }});
+        saveState();
       }});
 
       // --- 4. BĚH ---
@@ -2512,17 +2537,33 @@ def render_html(payload: dict[str, Any]) -> str:
         btn.addEventListener("click", () => activateTab(btn.dataset.tab));
       }});
 
-      // Render všech sekcí
-      renderQuality();
-      renderCoverage();
-      renderTestsList();
-      renderRun();
-      renderBugs();
-      renderProject();
-      renderAgentic();
-      activateTab(uiState.tab || "quality");
+      function renderAll() {{
+        document.getElementById("hdr-generated-at").textContent = S.generated_at;
+        document.getElementById("hdr-content-hash").textContent = S.content_hash;
+        document.getElementById("hdr-runlog").textContent = (S.last_run_log && S.last_run_log.raw) ? S.last_run_log.raw : "";
+        renderKpis();
+        renderQuality();
+        renderCoverage();
+        renderTestsList();
+        renderRun();
+        renderBugs();
+        renderProject();
+        renderAgentic();
+        activateTab(uiState.tab || "quality");
+      }}
 
-      // --- AUTO-REFRESH 10 s ---
+      // První render + obnovení pozice scrollu po případném reloadu
+      renderAll();
+      if (uiState.scrollY > 0) {{
+        requestAnimationFrame(() => window.scrollTo(0, uiState.scrollY));
+      }}
+
+      window.addEventListener("beforeunload", () => {{
+        uiState.scrollY = window.scrollY;
+        saveState();
+      }});
+
+      // --- CHYTRÝ AUTO-REFRESH 10 s (zachovává otevřené detaily i scroll) ---
       let secondsLeft = 10;
       const statusEl = document.getElementById("refresh-status");
       const dotEl = document.getElementById("refresh-dot");
@@ -2540,20 +2581,49 @@ def render_html(payload: dict[str, Any]) -> str:
           toggleBtn.textContent = "Pozastavit";
         }}
       }}
+
+      async function smartRefresh() {{
+        uiState.scrollY = window.scrollY;
+        saveState();
+        // Při servírování přes HTTP načteme JSON na pozadí bez jakéhokoliv bliknutí a překreslíme jen při změně
+        if (window.location.protocol === "http:" || window.location.protocol === "https:") {{
+          try {{
+            const resp = await fetch(`tests_assertions_data.json?t=${{Date.now()}}`, {{ cache: "no-store" }});
+            if (resp.ok) {{
+              const fresh = await resp.json();
+              const changed = fresh.summary.generated_at !== S.generated_at || fresh.summary.content_hash !== S.content_hash;
+              if (changed) {{
+                const prevY = window.scrollY;
+                DATA = fresh;
+                S = DATA.summary; Q = DATA.quality; C = DATA.coverage;
+                R = DATA.run_info; B = DATA.bugs; P = DATA.project; A = DATA.agentic;
+                renderAll();
+                window.scrollTo(0, prevY);
+              }}
+              secondsLeft = 10;
+              updateRefreshUI();
+              return;
+            }}
+          }} catch (e) {{}}
+        }}
+        // Fallback pro lokální file:// — reload se zachováním otevřených <details>, záložky, filtrů i scrollu
+        window.location.reload();
+      }}
+
       toggleBtn.addEventListener("click", () => {{
         uiState.paused = !uiState.paused;
         if (!uiState.paused) secondsLeft = 10;
         saveState();
         updateRefreshUI();
       }});
-      refreshNowBtn.addEventListener("click", () => window.location.reload());
+      refreshNowBtn.addEventListener("click", () => smartRefresh());
       updateRefreshUI();
 
       setInterval(() => {{
         if (uiState.paused) return;
         secondsLeft -= 1;
         if (secondsLeft <= 0) {{
-          window.location.reload();
+          smartRefresh();
           return;
         }}
         const cd = document.getElementById("countdown");
