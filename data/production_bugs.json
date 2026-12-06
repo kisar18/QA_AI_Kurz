@@ -1,0 +1,6 @@
+{
+  "last_updated": "2026-12-06",
+  "updated_by": "QA tým",
+  "note": "Ruční evidence chyb uniklých do produkce. Při každé aktualizaci upravte pole last_updated a doplňte položky do seznamu bugs.",
+  "bugs": []
+}

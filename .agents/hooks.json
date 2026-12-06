@@ -7,5 +7,19 @@
         "timeout": 30
       }
     ]
+  },
+  "test-assert-tracker-auto-update": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if exist scripts\\hook_update_tests_assertions_overview.py (python scripts\\hook_update_tests_assertions_overview.py) else (python .agents\\scripts\\hook_update_tests_assertions_overview.py)",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
   }
 }

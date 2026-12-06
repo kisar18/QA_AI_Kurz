@@ -1,6 +1,8 @@
 import pytest
 from playwright.sync_api import Page, expect
 from pages.login_page import LoginPage
+from pages.courses_page import CoursesPage
+from pages.profile_page import ProfilePage
 from pages.register_page import RegisterPage
 from pages.forgot_password_page import ForgotPasswordPage
 from helpers.step_helpers import step
@@ -12,6 +14,8 @@ class TestDemoLogin:
     @pytest.fixture(autouse=True)
     def setup(self, page: Page):
         self.login_page = LoginPage(page)
+        self.courses_page = CoursesPage(page)
+        self.profile_page = ProfilePage(page)
 
     def test_tc_us03_01_successful_login_and_role_navigation_adaptation(
         self, page: Page, registered_user: dict, lector_user: dict
@@ -22,13 +26,20 @@ class TestDemoLogin:
         step("Otevřena stránka přihlášení (/login)")
 
         self.login_page.login(registered_user["email"], registered_user["password"])
-        expect(page).to_have_url(f"{self.login_page.base_url}/courses")
+        expect(page).to_have_url(self.courses_page.url)
         step("Ověřeno přesměrování zákazníka na /courses")
 
         expect(self.login_page.logout_button).to_be_visible()
         expect(self.login_page.profile_link).to_be_visible()
+        expect(self.courses_page.navbar.my_courses_link).to_be_visible()
         expect(self.login_page.nav_login_link).not_to_be_visible()
-        step("Ověřena adaptace navigace pro zákazníka: tlačítko Odhlásit se, Můj profil a zánik Přihlásit se")
+        expect(self.courses_page.add_course_button).not_to_be_visible()
+        step("Ověřena adaptace navigace pro zákazníka: Odhlásit se, Můj profil, Moje kurzy, skrytí Přihlásit se a absence lektorského Přidat kurz")
+
+        # Ověření identity přihlášeného zákazníka
+        self.profile_page.navigate()
+        expect(self.profile_page.email_input).to_have_value(registered_user["email"])
+        step("Ověřena identita přihlášeného zákazníka na stránce profilu")
 
         # 2. Odhlášení
         self.login_page.logout()
@@ -39,12 +50,18 @@ class TestDemoLogin:
         # 3. Přihlášení v roli Lektor
         self.login_page.navigate()
         self.login_page.login(lector_user["email"], lector_user["password"])
-        expect(page).to_have_url(f"{self.login_page.base_url}/courses")
+        expect(page).to_have_url(self.courses_page.url)
         step("Ověřeno přesměrování lektora na /courses")
 
         expect(self.login_page.logout_button).to_be_visible()
         expect(self.login_page.nav_login_link).not_to_be_visible()
-        step("Ověřeno úspěšné přihlášení lektora a přítomnost tlačítka Odhlásit se")
+        expect(self.courses_page.add_course_button).to_be_visible()
+        step("Ověřena adaptace UI pro lektora: Odhlásit se, skrytí Přihlásit se a viditelnost tlačítka Přidat kurz")
+
+        # Ověření identity přihlášeného lektora
+        self.profile_page.navigate()
+        expect(self.profile_page.email_input).to_have_value(lector_user["email"])
+        step("Ověřena identita přihlášeného lektora na stránce profilu")
 
     def test_tc_us03_02_validation_mandatory_fields_and_invalid_email_format(
         self, page: Page, invalid_emails: list

@@ -1,0 +1,3 @@
+[2026-12-06 11:49:31] test-assert-tracker | Ověřovací přegenerování přehledu testů a assertů a kontrola zápisu do run.log (133 testů, 667 assertů, 0 upozornění)
+[2026-12-06 11:53:19] test-assert-tracker | Aktualizován přehled testů a assertů po úpravě test_tc_us03_01_successful_login_and_role_navigation_adaptation v tests/auth/test_login.py (133 testů, 672 assertů, 0 upozornění)
+[2026-12-06 12:01:49] test-assert-tracker | Rozšířen AT/AI přehled o sekce Hlavička, Kvalita testů, Pokrytí, Běh, Chyby, Projekt a Agentická vrstva (133 testů, 672 assertů, 0 upozornění)

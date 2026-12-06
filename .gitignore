@@ -27,6 +27,7 @@ blob-report/
 
 # IDE & Editor files
 *.log
+!run.log
 .vscode/
 .idea/
 .gemini/

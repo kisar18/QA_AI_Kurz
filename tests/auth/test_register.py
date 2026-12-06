@@ -144,3 +144,75 @@ class TestDemoRegister:
         self.register_page.forgot_password_link.click()
         expect(page).to_have_url(f"{self.register_page.base_url}/forgot-password")
         step("Ověřen odkaz pro obnovu hesla a přesměrování na /forgot-password")
+
+    def test_tc_us02_07_invalid_email_format(self, page: Page, invalid_emails: list):
+        """[TC-US02-07] Validace neplatného formátu e-mailové adresy."""
+        invalid_samples = [invalid_emails[0], invalid_emails[2], invalid_emails[5]]
+
+        for invalid_email in invalid_samples:
+            self.register_page.navigate()
+            self.register_page.register(
+                name="Jan Neplatný",
+                email=invalid_email,
+                password="Password123!",
+                password_again="Password123!",
+            )
+            step(f"Odeslán registrační formulář s neplatným e-mailem: '{invalid_email}'")
+
+            expect(page).to_have_url(f"{self.register_page.base_url}/register")
+            expect(self.register_page.email_input).to_have_js_property("validity.valid", False)
+            expect(self.register_page.email_input).not_to_have_js_property("validationMessage", "")
+            expect(self.register_page.navbar.logout_button).not_to_be_visible()
+            step(
+                f"Ověřeno odmítnutí neplatného formátu e-mailu '{invalid_email}' "
+                "klientskou validací, setrvání na /register a nepřihlášený stav (AC-3, AC-6)"
+            )
+
+    def test_tc_us02_08_password_rules_validation(self, page: Page):
+        """[TC-US02-08] Validace pravidel pro heslo (minimální délka 8 znaků)."""
+        # 1. Negativní a hraniční vstupy pod minimální délkou 8 znaků
+        short_passwords = ["123", "Abc123!"]
+
+        for short_password in short_passwords:
+            unique_id = uuid.uuid4().hex[:8]
+            self.register_page.navigate()
+            self.register_page.register(
+                name="Jan Heslový",
+                email=f"pwd_short_{unique_id}@example.com",
+                password=short_password,
+                password_again=short_password,
+            )
+            step(f"Odeslán registrační formulář s krátkým heslem délky {len(short_password)} znaků")
+
+            expect(page).to_have_url(f"{self.register_page.base_url}/register")
+            expect(self.register_page.password_error).to_be_visible()
+            expect(self.register_page.password_error).to_contain_text(
+                "The password field must be at least 8 characters."
+            )
+            expect(self.register_page.navbar.logout_button).not_to_be_visible()
+            step(
+                f"Ověřeno odmítnutí hesla délky {len(short_password)} znaků, "
+                "zobrazení chyby minimální délky 8 znaků a nepřihlášený stav (AC-5, AC-6)"
+            )
+
+        # 2. Hraniční platné heslo délky přesně 8 znaků
+        unique_id = uuid.uuid4().hex[:8]
+        name = f"Jan Heslový {unique_id}"
+        email = f"pwd_min8_{unique_id}@example.com"
+        min_valid_password = "Heslo123"
+
+        self.register_page.navigate()
+        self.register_page.register(
+            name=name,
+            email=email,
+            password=min_valid_password,
+            password_again=min_valid_password,
+        )
+        step("Odeslán registrační formulář s hraničním 8znakovým heslem")
+
+        expect(page).to_have_url(f"{self.register_page.base_url}/home")
+        home_page = HomePage(page)
+        expect(home_page.welcome_section).to_contain_text(f"Vítej uživateli {name}!")
+        expect(self.register_page.navbar.logout_button).to_be_visible()
+        expect(self.register_page.navbar.login_link).not_to_be_visible()
+        step("Ověřena úspěšná registrace a automatické přihlášení s minimálním 8znakovým heslem (AC-5)")

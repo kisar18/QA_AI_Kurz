@@ -132,3 +132,50 @@
   - Odkaz pro přihlášení přesměruje uživatele na stránku `/login`.
   - Odkaz pro obnovu hesla přesměruje uživatele na stránku `/forgot-password`.
 
+---
+
+### [TC-US02-07] Validace neplatného formátu e-mailové adresy
+- **Pokrývá kritérium:** AC-3, AC-6
+- **Typ testu:** Negativní
+- **Priorita:** High
+- **Předpoklady:**
+  - Uživatel není přihlášen.
+  - Otevřena stránka registrace `/register`.
+- **Testovací data:**
+  - Jméno: `Jan Neplatný`
+  - E-mail: neplatné formáty z `data/invalid_emails.json` (např. `plainaddress`, `@example.com`, `email@example@example.com`)
+  - Heslo: `Password123!`
+  - Potvrzení hesla: `Password123!`
+- **Kroky:**
+  1. Otevři stránku registrace `/register`.
+  2. Vyplň platné jméno, heslo a potvrzení hesla.
+  3. Do pole E-mail zadej syntakticky neplatnou e-mailovou adresu (např. `plainaddress`, `@example.com`, `email@example@example.com`).
+  4. Klikni na tlačítko "Zaregistrovat".
+- **Očekávaný výsledek:**
+  - Formulář se neodešle, klientská HTML5 validace pole E-mail označí vstup jako neplatný (`validity.valid == false` a neprázdná `validationMessage`).
+  - Uživatel zůstává na stránce `/register` a nedojde k registraci ani přihlášení (tlačítko odhlášení není viditelné).
+
+---
+
+### [TC-US02-08] Validace pravidel pro heslo (minimální délka 8 znaků)
+- **Pokrývá kritérium:** AC-5, AC-6
+- **Typ testu:** Hraniční
+- **Priorita:** High
+- **Předpoklady:**
+  - Uživatel není přihlášen.
+  - Otevřena stránka registrace `/register`.
+- **Testovací data:**
+  - Jméno: `Jan Heslový`
+  - E-mail: unikátní platná adresa (např. `pwd_rules_<id>@example.com`)
+  - Neplatná krátká hesla (pod minimem): `123` (3 znaky), `Abc123!` (7 znaků – hraniční hodnota těsně pod limitem)
+  - Platné hraniční heslo (minimum): `Heslo123` (8 znaků)
+- **Kroky:**
+  1. Otevři stránku registrace `/register`.
+  2. Vyplň platné jméno, unikátní e-mail a do obou polí hesla zadej krátké heslo `123` (3 znaky) a klikni na "Zaregistrovat".
+  3. Ověř odmítnutí registrace a zobrazení validační chyby u pole Heslo.
+  4. Zopakuj pokus o registraci s hraničním 7znakovým heslem `Abc123!` a ověř, že je rovněž odmítnuto.
+  5. Zadej platné jméno, unikátní e-mail a do obou polí hesla zadej hraniční 8znakové heslo `Heslo123`, poté klikni na "Zaregistrovat".
+- **Očekávaný výsledek:**
+  - Pro hesla kratší než 8 znaků (`123`, `Abc123!`) se registrace zamítne, uživatel zůstává na stránce `/register`, pod polem Heslo se zobrazí chybová zpráva `The password field must be at least 8 characters.` a uživatel není přihlášen (tlačítko odhlášení není viditelné).
+  - Pro heslo splňující minimální délku 8 znaků (`Heslo123`) registrace proběhne úspěšně, uživatel je automaticky přihlášen, přesměrován na `/home`, zobrazí se uvítací zpráva s jeho jménem a tlačítko odhlášení.
+

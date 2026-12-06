@@ -1,21 +1,21 @@
 # Přehled automatizovaných testů (Test Catalog)
 
 > Automaticky vygenerovaný přehled všech testů, kroků a kontrol v projektu.
-> Datum vygenerování: **2026-11-30 17:16:06**
+> Datum vygenerování: **2026-12-06 11:10:45**
 
 ## Souhrnná statistika
 
 | Metrika | Hodnota |
 | :--- | :--- |
 | **Celkem testovacích souborů** | 24 |
-| **Celkem automatizovaných testů** | 131 |
-| **Celkem akčních kroků** | 729 |
-| **Celkem ověření a kontrol** | 751 |
+| **Celkem automatizovaných testů** | 133 |
+| **Celkem akčních kroků** | 745 |
+| **Celkem ověření a kontrol** | 766 |
 | **Oblasti / moduly** | 6 (`auth, courses, navigation, portal, profile, security`) |
 
 ## Rychlá navigace podle oblastí
 
-- [Auth (49 testů)](#oblast-auth)
+- [Auth (51 testů)](#oblast-auth)
 - [Courses (42 testů)](#oblast-courses)
 - [Navigation (6 testů)](#oblast-navigation)
 - [Portal (16 testů)](#oblast-portal)
@@ -26,7 +26,7 @@
 
 <a id="oblast-auth"></a>
 ## Oblast: Auth
-*Počet testů v oblasti: **49***
+*Počet testů v oblasti: **51***
 
 ### Soubor: `tests/auth/test_authenticated_auth_access.py`
 > *Automatizované testy pro US-23: Přístup na přihlášení a registraci při aktivním přihlášení.
@@ -969,6 +969,61 @@ Pokrývá test casy:
 8. ⚙️ **Krok:** `self.register_page.forgot_password_link.click()`
 9. 🔍 **Kontrola:** Ověřen odkaz pro obnovu hesla a přesměrování na /forgot-password
    - Technicky: `expect(page).to_have_url(f'{self.register_page.base_url}/forgot-password')`
+
+#### `TestDemoRegister` -> `test_tc_us02_07_invalid_email_format` (řádek 148)
+
+**Popis:** [TC-US02-07] Validace neplatného formátu e-mailové adresy.
+
+**Souhrn:** `4` akcí, `5` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `invalid_samples = [invalid_emails[0], invalid_emails[2], invalid_emails[5]]` – *Příprava testovacích dat*
+2. ⚙️ **Krok:** `for:` – *Řídicí blok (for)*
+3. ⚙️ **Krok:** `self.register_page.navigate()`
+4. ⚙️ **Krok:** `self.register_page.register(name='Jan Neplatný', email=invalid_email, password='Password123!', password_again='Password123!')`
+5. 🔍 **Kontrola:** Odeslán registrační formulář s neplatným e-mailem: '{invalid_email}'
+   - Technicky: `step(f"Odeslán registrační formulář s neplatným e-mailem: '{invalid_email}'")`
+6. 🔍 **Kontrola:** `expect(page).to_have_url(f'{self.register_page.base_url}/register')`
+7. 🔍 **Kontrola:** `expect(self.register_page.email_input).to_have_js_property('validity.valid', False)`
+8. 🔍 **Kontrola:** `expect(self.register_page.email_input).not_to_have_js_property('validationMessage', '')`
+9. 🔍 **Kontrola:** Ověřeno odmítnutí neplatného formátu e-mailu '{invalid_email}' klientskou validací, setrvání na /register a nepřihlášený stav (AC-3, AC-6)
+   - Technicky: `expect(self.register_page.navbar.logout_button).not_to_be_visible()`
+
+#### `TestDemoRegister` -> `test_tc_us02_08_password_rules_validation` (řádek 171)
+
+**Popis:** [TC-US02-08] Validace pravidel pro heslo (minimální délka 8 znaků).
+
+**Souhrn:** `12` akcí, `10` kontrol
+
+**Postup kroků a kontrol testu:**
+
+1. ⚙️ **Krok:** `short_passwords = ['123', 'Abc123!']` – *Příprava testovacích dat*
+2. ⚙️ **Krok:** `for:` – *Řídicí blok (for)*
+3. ⚙️ **Krok:** `unique_id = uuid.uuid4().hex[:8]` – *Příprava testovacích dat*
+4. ⚙️ **Krok:** `self.register_page.navigate()`
+5. ⚙️ **Krok:** `self.register_page.register(name='Jan Heslový', email=f'pwd_short_{unique_id}@example.com', password=short_password, password_again=short_password)`
+6. 🔍 **Kontrola:** Odeslán registrační formulář s krátkým heslem délky {len(short_password)} znaků
+   - Technicky: `step(f'Odeslán registrační formulář s krátkým heslem délky {len(short_password)} znaků')`
+7. 🔍 **Kontrola:** `expect(page).to_have_url(f'{self.register_page.base_url}/register')`
+8. 🔍 **Kontrola:** `expect(self.register_page.password_error).to_be_visible()`
+9. 🔍 **Kontrola:** `expect(self.register_page.password_error).to_contain_text('The password field must be at least 8 characters.')`
+10. 🔍 **Kontrola:** Ověřeno odmítnutí hesla délky {len(short_password)} znaků, zobrazení chyby minimální délky 8 znaků a nepřihlášený stav (AC-5, AC-6)
+   - Technicky: `expect(self.register_page.navbar.logout_button).not_to_be_visible()`
+11. ⚙️ **Krok:** `unique_id = uuid.uuid4().hex[:8]` – *Příprava testovacích dat*
+12. ⚙️ **Krok:** `name = f'Jan Heslový {unique_id}'` – *Příprava testovacích dat*
+13. ⚙️ **Krok:** `email = f'pwd_min8_{unique_id}@example.com'` – *Příprava testovacích dat*
+14. ⚙️ **Krok:** `min_valid_password = 'Heslo123'` – *Příprava testovacích dat*
+15. ⚙️ **Krok:** `self.register_page.navigate()`
+16. ⚙️ **Krok:** `self.register_page.register(name=name, email=email, password=min_valid_password, password_again=min_valid_password)`
+17. 🔍 **Kontrola:** Odeslán registrační formulář s hraničním 8znakovým heslem
+   - Technicky: `step('Odeslán registrační formulář s hraničním 8znakovým heslem')`
+18. 🔍 **Kontrola:** `expect(page).to_have_url(f'{self.register_page.base_url}/home')`
+19. ⚙️ **Krok:** `home_page = HomePage(page)` – *Příprava testovacích dat*
+20. 🔍 **Kontrola:** `expect(home_page.welcome_section).to_contain_text(f'Vítej uživateli {name}!')`
+21. 🔍 **Kontrola:** `expect(self.register_page.navbar.logout_button).to_be_visible()`
+22. 🔍 **Kontrola:** Ověřena úspěšná registrace a automatické přihlášení s minimálním 8znakovým heslem (AC-5)
+   - Technicky: `expect(self.register_page.navbar.login_link).not_to_be_visible()`
 
 ### Soubor: `tests/auth/test_reset_password.py`
 #### `TestDemoResetPassword` -> `test_tc_us06_01_successful_password_reset_with_valid_token` (řádek 15)

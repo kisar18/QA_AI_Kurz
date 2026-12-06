@@ -1,6 +1,6 @@
 # AGENTS.md – pravidla projektu
 
-Automatizované E2E testy (Python, **Playwright + pytest**, vzor **Page Object Model**) pro webovou aplikaci http://testovani.kitner.cz. Tento soubor platí pro celý projekt. V podadresářích ho doplňují specifičtější pravidla (např. [tests/AGENTS.md](tests/AGENTS.md)).
+Automatizované E2E testy (Python, **Playwright + pytest**, vzor **Page Object Model**) pro webovou aplikaci http://testovani.kitner.cz. Tento soubor je jediným centrálním zdrojem pravidel pro celý projekt.
 
 Jazyk: komentáře, docstringy a dokumentace **česky**, identifikátory v kódu **anglicky**.
 
@@ -75,6 +75,7 @@ python .agents/skills/test-overview-generator/scripts/check_done.py
 - `pyproject.toml` už nastavuje Chromium a generování reportu `reports/report.html`. Tyto přepínače se nezadávají ručně.
 - URL aplikace se mění proměnnou prostředí `BASE_URL`, režim prohlížeče proměnnou `HEADLESS`.
 - Po změně testů nebo Page Objectů vždy spusť dotčené testy. Nesmí zůstat červené kvůli tvé změně.
+- **Po každé změně testů v `tests/` vždy zavolej subagenta `test-assert-tracker`** (`invoke_subagent`), aby aktualizoval evidenci testů a assertů (`docs/tests_assertions_overview.html`, `docs/tests_assertions_data.json`) a vrátil souhrn počtu testů, assertů a případných nálezů kvality.
 - CI (`.github/workflows/tests.yml`) spouští `pytest -v` při push a pull requestu na `main`.
 
 ---
@@ -88,7 +89,11 @@ python .agents/skills/test-overview-generator/scripts/check_done.py
 
 ### Testy a asserty
 4. **Nikdy `time.sleep()` ani `wait_for_timeout()` jako náhrada za čekání na stav.** Používej web-first `expect(...)` s auto-retry. Výjimka jen s komentářem, proč `expect` nestačí (např. ověření, že se nic nestalo).
-5. **Nikdy neslabit asserty**, aby test zezelenal (mazání kontroly, zvágnění podmínky), ani používat statické kontroly typu `assert locator.is_visible()`. Vždy web-first `expect(locator)...`. Podrobná pravidla jsou v [tests/AGENTS.md](tests/AGENTS.md) a ve skillu `assertion-quality-review`.
+5. **Nikdy neslabit asserty**, aby test zezelenal (mazání kontroly, zvágnění podmínky), ani používat statické kontroly typu `assert locator.is_visible()`. Vždy používej web-first `expect(locator)...` a ověřuj kompletní výsledný stav (post-conditions) tak, aby test odhalil reálné defekty:
+   - **Přihlášení:** ověř tlačítko *Odhlásit se*, identitu uživatele a zmizení prvků pro nepřihlášené.
+   - **Formuláře a ukládání dat:** ověř potvrzení i reálnou perzistenci dat po znovunačtení.
+   - **Chybové stavy:** ověř přesný text hlášky a setrvání na stránce formuláře.
+   - Podrobný standard a zakázané vzory jsou ve skillu `assertion-quality-review`.
 6. **Nikdy závislost testů na pořadí spuštění** ani na datech zbylých po jiném testu. Každý test si připraví vlastní stav.
 7. **Nikdy neukládat testy mimo `tests/`** ani testovací data mimo `data/`.
 8. **Nikdy netagovaný test bez TC ID ani duplicitní implementace.** Každý test musí povinně odkazovat na schválený manuální test case `[TC-USxx-yy]` z `manual_tests/` (striktní vazba 1:1). Žádný test case nesmí být implementován duplicitně ve více testech.
