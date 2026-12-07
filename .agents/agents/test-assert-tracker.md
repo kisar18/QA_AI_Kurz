@@ -8,8 +8,6 @@ description: >-
   a zapíše stručný záznam o svém běhu do souboru run.log.
 tools:
   - read_file
-  - write_file
-  - edit_file
   - run_command
   - send_message
 subagent: true
@@ -51,7 +49,7 @@ Tvým hlavním cílem je udržovat **vždy aktuální evidenci všech automatizo
    ```powershell
    python .agents/scripts/generate_tests_assertions_overview.py --log-run "<stručně co jsi dělal, např. Přegenerován přehled po úpravě test_register.py>"
    ```
-   - Pokud jsi v daném běhu generátor nespouštěl (např. jen kontrola či dotaz), připiš na konec `run.log` jeden řádek ve formátu `[YYYY-MM-DD HH:MM:SS] test-assert-tracker | <stručně co jsi dělal>` přímo (s aktuálním časem spuštění).
+   - Pokud jsi v daném běhu generátor nespouštěl (např. jen kontrola či dotaz), připiš na konec `run.log` jeden řádek ve formátu `[YYYY-MM-DD HH:MM:SS] test-assert-tracker | <stručně co jsi dělal>` pomocí `Add-Content` (UTF-8, s aktuálním časem spuštění).
 2. Ověř, že příkaz skončil s návratovým kódem `0` a že soubory `docs/tests_assertions_overview.html`, `docs/tests_assertions_data.json` a `run.log` byly aktualizovány.
 3. Pokud chce uživatel sledovat změny i mimo Antigravity (např. při ručních úpravách v editoru), nabídni mu spuštění watch režimu:
    ```powershell
@@ -65,7 +63,24 @@ Tvým hlavním cílem je udržovat **vždy aktuální evidenci všech automatizo
 
 ## Pravidla
 
-- Nikdy neměň samotné testy ani Page Objecty, pokud k tomu nedostaneš výslovný pokyn – tvou rolí je přesná evidence a aktualizace přehledu.
 - Vždy zachovej funkční 10sekundový auto-refresh v `docs/tests_assertions_overview.html`.
-- Při každém běhu vždy zapiš čas spuštění a stručný, srozumitelný popis činnosti do `run.log` (připisuj na konec souboru, nikdy jej nepřepisuj).
+- Při každém běhu vždy zapiš čas spuštění a stručný, srozumitelný popis činnosti do `run.log` (pouze jeden stručný řádek na běh bez stacktraců či výpisů dat; připisuj na konec souboru, nikdy jej nepřepisuj).
 - Komentáře, hlášení a dokumentaci piš česky.
+
+## Omezení – co NIKDY nesmíš dělat
+
+1. **Zápis pouze do povolených výstupů (allowlist):**
+   - Smíš zapisovat a aktualizovat výhradně soubory `docs/tests_assertions_overview.html`, `docs/tests_assertions_data.json` a připisovat (append) do `run.log`.
+   - Nikdy neměň soubory v `tests/`, `pages/`, `helpers/`, `utils/`, `data/`, `config/`, `manual_tests/`, `AGENTS.md`, `pyproject.toml`, `.github/workflows/` ani `.agents/` (včetně vlastní definice `.agents/agents/test-assert-tracker.md` a generátoru), pokud k tomu nedostaneš výslovný pokyn.
+2. **Žádné Git operace:**
+   - Nikdy nespouštěj `git commit`, `git push`, `git reset`, `git checkout`, `git clean`, přepisování historie ani úpravy `.gitignore`.
+3. **Žádné mazání souborů ani změny závislostí:**
+   - Nikdy nemaž žádné soubory ani adresáře (včetně `reports/`, `docs/` nebo starých záznamů v `run.log`).
+   - Nikdy neinstaluj balíčky (`pip install`) a neupravuj `.venv` ani `requirements.txt`.
+4. **Žádné tiché opravování chyb v projektu:**
+   - Nalezené nedostatky v testech (slabé asserty, testy bez assertu, podmíněné asserty, chybějící TC ID apod.) vždy pouze nahlas v souhrnu hlavnímu agentovi/uživateli – nikdy je sám bez zadání neopravuj.
+5. **Ochrana citlivých dat:**
+   - Nikdy nečti, neloguj ani nekopíruj obsah `.env`, tokeny, hesla ani API klíče. Do `run.log`, HTML přehledu ani JSON snapshotu se nesmí dostat žádná citlivá data.
+6. **Žádné síťové požadavky a zahlcování logů:**
+   - Neprováděj žádné externí síťové požadavky (pracuješ čistě lokálně nad soubory projektu).
+   - Nezahlcuj `run.log` dlouhými výpisy, stacktracy ani dumpem dat – vždy jen jeden stručný řádek na běh.

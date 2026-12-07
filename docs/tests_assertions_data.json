@@ -1,6 +1,6 @@
 {
   "summary": {
-    "generated_at": "2026-12-06 12:21:11",
+    "generated_at": "2026-12-07 19:41:13",
     "content_hash": "4741296b93",
     "last_run_log": {
       "raw": "[2026-12-06 12:20:11] test-assert-tracker | Přegenerován přehled po přidání nového testu v tests/auth/test_register.py (135 testů, 680 assertů, 1 upozornění)",
@@ -3463,44 +3463,16 @@
     ],
     "branch": "main",
     "last_commit": {
-      "hash": "5084937",
-      "date": "2026-12-06 12:04",
+      "hash": "5d891c7",
+      "date": "2026-12-06 12:23",
       "author": "Martin Půr",
-      "message": "Rozšíření AT/AI přehledu, posílení testu přihlášení (TC-US03-01) a povolení run.log"
+      "message": "Lekce 8: TC-US02-09, nastraha bez assertu s sleep(5) a zaver ukolu"
     },
-    "uncommitted_count": 8,
+    "uncommitted_count": 1,
     "uncommitted": [
       {
         "status": "M",
-        "file": "agents/scripts/generate_tests_assertions_overview.py"
-      },
-      {
-        "status": "M",
-        "file": "docs/tests_assertions_data.json"
-      },
-      {
-        "status": "M",
-        "file": "docs/tests_assertions_overview.html"
-      },
-      {
-        "status": "M",
-        "file": "manual_tests/TC_US-02_registrace.md"
-      },
-      {
-        "status": "M",
-        "file": "run.log"
-      },
-      {
-        "status": "M",
-        "file": "tests/auth/test_register.py"
-      },
-      {
-        "status": "??",
-        "file": "docs/rucni_pridani_tc_us02_09_zdovodneni.md"
-      },
-      {
-        "status": "??",
-        "file": "docs/zaver_z_ukolu_lekce_8.md"
+        "file": "agents/agents/test-assert-tracker.md"
       }
     ],
     "test_files": [
@@ -3683,10 +3655,6 @@
         "group": "Přehledy a reporty (docs/)"
       },
       {
-        "file": "docs/rucni_pridani_tc_us02_09_zdovodneni.md",
-        "group": "Přehledy a reporty (docs/)"
-      },
-      {
         "file": "docs/tests_assertions_overview.html",
         "group": "Přehledy a reporty (docs/)"
       },
@@ -3840,7 +3808,7 @@
     "subagents": [
       {
         "name": "test-assert-tracker",
-        "guards": "Specializovaný sub-agent pro průběžnou evidenci všech automatizovaných testů a všech jejich assertů (Playwright expect, Python assert, pytest.raises) v projektu. Při každé změně v projektu přegeneruje dynamický HTML přehled (docs/tests_assertions_overview.html) s auto-refreshem po 10 sekundách a JSON snapshotem a zapíše stručný záznam o svém běhu do souboru run.log. tools: - read_file - write_file - edit_file - run_command - send_message subagent: true mainAgent: true model: inherit commandExecutionPolicy: sandbox",
+        "guards": "Specializovaný sub-agent pro průběžnou evidenci všech automatizovaných testů a všech jejich assertů (Playwright expect, Python assert, pytest.raises) v projektu. Při každé změně v projektu přegeneruje dynamický HTML přehled (docs/tests_assertions_overview.html) s auto-refreshem po 10 sekundách a JSON snapshotem a zapíše stručný záznam o svém běhu do souboru run.log. tools: - read_file - run_command - send_message subagent: true mainAgent: true model: inherit commandExecutionPolicy: sandbox",
         "file": ".agents/agents/test-assert-tracker.md",
         "line": 1
       }
