@@ -19,7 +19,7 @@ Proces je striktně řízen **6 pojistkami proti falešnému hotovo**: o výsled
 
 | Stav | Návratový kód | Popis |
 | :--- | :---: | :--- |
-| **`HOTOVO`** | `0` | Všechny TC mají implementovaný test, audit lokátorů/assertů je čistý, testy prošly **3× po sobě** v pytestu a QA schválilo kód. |
+| **`HOTOVO`** | `0` | Všechny TC mají implementovaný test, audit lokátorů/assertů je čistý, testy prošly **3× po sobě** v pytestu (případně konkrétní test konzistentně a poctivě padá na zdokumentované chybě aplikace v `reports/bug_reports.json` / `docs/bug_overview.html` nebo předané přes `--known-bug`) a QA schválilo kód. |
 | **`NENÍ HOTOVO`** | `1` | Chybí některý test case, v testu jsou inline lokátory či `time.sleep`, nebo test v některém z běhů selhal. Agent musí chyby opravit a spustit ověření znovu. |
 | **`BLOKOVÁNO`** | - | V UI chybí prvek, nelze vytvořit jednoznačný lokátor bez porušení pravidel, chybí data nebo padá backend. **Agent nesmí překážku obcházet mockem ani křehkým selektorem.** Zastaví práci a popíše blokaci člověku. |
 
@@ -56,6 +56,9 @@ Před předáním práce uživateli agent **vždy** spustí kontrolní skript:
 python .agents/skills/tc-to-automated-tests/scripts/verify_automated_tests.py --tc-file manual_tests/TC_<ID>.md --test-file tests/<oblast>/test_<tema>.py --runs 3
 ```
 
-- **Exit code 0 (`HOTOVO`):** Všechna TC jsou pokryta, kód splňuje pravidla projektu a testy 3× po sobě prošly.
-- **Exit code 1 (`NENÍ HOTOVO`):** Skript vypíše nalezené chyby. Agent musí nedostatky opravit a skript spustit znovu.
+- **Exit code 0 (`HOTOVO`):** Všechna TC jsou pokryta, kód splňuje pravidla projektu a testy 3× po sobě prošly (nebo případné pády připadají výhradně na deterministicky padající testy se zdokumentovanou chybou aplikace v `reports/bug_reports.json` / `docs/bug_overview.html`, případně předané přes `--known-bug`).
+- **Exit code 1 (`NENÍ HOTOVO`):** Skript vypíše nalezené chyby (nezdokumentovaný pád, chyba setupu/fixture, flakiness mezi běhy nebo statické porušení pravidel). Agent musí nedostatky opravit a skript spustit znovu.
+- **Volitelné přepínače pro zdokumentované chyby aplikace:**
+  - `--known-bug <název_testu_nebo_TC_ID>` – lze zadat opakovaně pro explicitní označení testu padajícího na zdokumentované chybě aplikace.
+  - `--strict-failures` – přísný režim, který netoleruje ani pády na zdokumentovaných chybách aplikace (vyžaduje 100% PASS).
 

@@ -11,7 +11,7 @@ tools:
   - run_command
   - send_message
 subagent: true
-mainAgent: true
+mainAgent: false
 model: inherit
 commandExecutionPolicy: sandbox
 ---
